@@ -244,18 +244,21 @@ describe('forward test runner', () => {
       }
     }
 
-    // 正典33件は不変。現物は「33 - 退役 + state型6件」になる。
+    // 正典33件+state型6件は不変。現物はそれぞれ退役台帳分を差し引いた件数になる。
     expect(observationExpectations).toHaveLength(33);
     expect(stateEntryObservationExpectations).toHaveLength(6);
+    const activeStateEntryExpectations = stateEntryObservationExpectations.filter(
+      ([id]) => !retiredObservationIds.has(id),
+    );
     const expectedObservationCount = activeExpectations.length
-      + stateEntryObservationExpectations.length;
+      + activeStateEntryExpectations.length;
     expect(observations).toHaveLength(expectedObservationCount);
     expect(virtual).toHaveLength(await countAdoptedStrategyFiles());
     expect(new Set(observations.map((item) => item.meta.id)).size)
       .toBe(expectedObservationCount);
     expect(new Set(observations.map((item) => item.meta.id))).toEqual(new Set([
       ...activeExpectations.map(observationExpectationId),
-      ...stateEntryObservationExpectations.map(([id]) => id),
+      ...activeStateEntryExpectations.map(([id]) => id),
     ]));
     expect(observations.some((item) => retiredObservationIds.has(item.meta.id))).toBe(false);
 
@@ -310,6 +313,10 @@ describe('forward test runner', () => {
 
   it('registers the six state-entry observation candidates against the 2026-09-14 extracts', async () => {
     const observations = await loadObservationStrategies();
+    const retiredObservationIds = await readRetiredObservationIds();
+    const activeStateEntryExpectations = stateEntryObservationExpectations.filter(
+      ([id]) => !retiredObservationIds.has(id),
+    );
     const extracts = new Map();
     for (const reportId of [STATE_ENTRY_SAR_REPORT_ID, STATE_ENTRY_ALLIGATOR_REPORT_ID]) {
       extracts.set(reportId, JSON.parse(await readFile(
@@ -322,7 +329,7 @@ describe('forward test runner', () => {
     for (const [
       id, entryType, pair, timeframe, stopLossPips, takeProfitPips, trailingStopPips,
       reentryCooldownBars, reportId,
-    ] of stateEntryObservationExpectations) {
+    ] of activeStateEntryExpectations) {
       const observation = observations.find((item) => item.meta.id === id);
 
       expect(observation, `missing observation ${id}`).toBeDefined();
