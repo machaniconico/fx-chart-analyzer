@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T04:06:57.316Z",
+  "generatedAt": "2026-11-29T04:16:59.509Z",
   "meta": {
     "source": "scanner walk-forward simulation",
-    "dataStart": "2025-09-01T00:00:00.000Z",
-    "dataEnd": "2026-11-27T03:00:00.000Z",
+    "dataStart": "2025-09-03T04:00:00.000Z",
+    "dataEnd": "2026-11-29T03:30:00.000Z",
     "sampleStepDays": 1,
     "sampled": false,
     "adaptiveStatsMode": "rolling-from-cutoff",
@@ -26,9 +26,9 @@
     "initialBalanceYen": 1000000,
     "riskPercent": 1,
     "simulationWindowMonths": 12,
-    "evaluatedDecisionPoints": 2934,
-    "recommendationsFound": 43,
-    "judgedRecommendations": 43,
+    "evaluatedDecisionPoints": 2940,
+    "recommendationsFound": 45,
+    "judgedRecommendations": 45,
     "skippedNoFutureBars": 0,
     "skippedIncompleteOutcome": 0,
     "skippedUnfilledPullbacks": 0
@@ -50,17 +50,17 @@
         }
       },
       "swing": {
-        "recommendations": 2,
+        "recommendations": 3,
         "wins": 1,
-        "losses": 1,
+        "losses": 2,
         "draws": 0,
-        "winRate": 0.5,
-        "averageRealizedR": 0.0728,
+        "winRate": 0.3333,
+        "averageRealizedR": -0.2848,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 1.98,
-          "winRate": 0.5058,
-          "averageRealizedR": 0.0852
+          "decayedSampleCount": 2.93,
+          "winRate": 0.3411,
+          "averageRealizedR": -0.2682
         }
       }
     },
@@ -110,17 +110,17 @@
         }
       },
       "swing": {
-        "recommendations": 5,
+        "recommendations": 6,
         "wins": 2,
-        "losses": 3,
+        "losses": 4,
         "draws": 0,
-        "winRate": 0.4,
-        "averageRealizedR": -0.0929,
+        "winRate": 0.3333,
+        "averageRealizedR": -0.2441,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 4.78,
-          "winRate": 0.3954,
-          "averageRealizedR": -0.1039
+          "decayedSampleCount": 5.67,
+          "winRate": 0.3333,
+          "averageRealizedR": -0.2448
         }
       }
     },
@@ -232,29 +232,29 @@
         }
       },
       "medium": {
-        "recommendations": 10,
+        "recommendations": 9,
         "wins": 4,
-        "losses": 6,
+        "losses": 5,
         "draws": 0,
-        "winRate": 0.4,
-        "averageRealizedR": -0.0992,
+        "winRate": 0.4444,
+        "averageRealizedR": 0.0009,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 9.03,
-          "winRate": 0.3812,
-          "averageRealizedR": -0.1392
+          "decayedSampleCount": 8.22,
+          "winRate": 0.4287,
+          "averageRealizedR": -0.0321
         }
       },
       "low": {
-        "recommendations": 4,
+        "recommendations": 5,
         "wins": 0,
-        "losses": 4,
+        "losses": 5,
         "draws": 0,
         "winRate": 0,
         "averageRealizedR": -1,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 3.87,
+          "decayedSampleCount": 4.78,
           "winRate": 0,
           "averageRealizedR": -1
         }
@@ -276,31 +276,31 @@
         }
       },
       "medium": {
-        "recommendations": 22,
+        "recommendations": 23,
         "wins": 6,
-        "losses": 16,
+        "losses": 17,
         "draws": 0,
-        "winRate": 0.2727,
-        "averageRealizedR": -0.3558,
+        "winRate": 0.2609,
+        "averageRealizedR": -0.3838,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 17.45,
-          "winRate": 0.2822,
-          "averageRealizedR": -0.3385
+          "decayedSampleCount": 18.05,
+          "winRate": 0.2719,
+          "averageRealizedR": -0.3631
         }
       },
       "low": {
-        "recommendations": 6,
+        "recommendations": 7,
         "wins": 5,
-        "losses": 1,
+        "losses": 2,
         "draws": 0,
-        "winRate": 0.8333,
-        "averageRealizedR": 0.9153,
+        "winRate": 0.7143,
+        "averageRealizedR": 0.6417,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 5.67,
-          "winRate": 0.8428,
-          "averageRealizedR": 0.941
+          "decayedSampleCount": 6.54,
+          "winRate": 0.7306,
+          "averageRealizedR": 0.6826
         }
       }
     }
@@ -314,51 +314,42 @@
       "months": [
         {
           "month": "2025-12",
-          "pnlYen": 31438,
+          "pnlYen": 21123,
           "wins": 2,
-          "losses": 0,
+          "losses": 1,
           "draws": 0,
-          "tradeCount": 2,
-          "endBalanceYen": 1031438
+          "tradeCount": 3,
+          "endBalanceYen": 1021123
         },
         {
           "month": "2026-01",
-          "pnlYen": -7240,
+          "pnlYen": -7168,
           "wins": 1,
           "losses": 2,
           "draws": 0,
           "tradeCount": 3,
-          "endBalanceYen": 1024197
+          "endBalanceYen": 1013955
         },
         {
           "month": "2026-02",
-          "pnlYen": -20382,
+          "pnlYen": -20178,
           "wins": 0,
           "losses": 2,
           "draws": 0,
           "tradeCount": 2,
-          "endBalanceYen": 1003816
+          "endBalanceYen": 993778
         },
         {
           "month": "2026-03",
-          "pnlYen": -19976,
+          "pnlYen": -19776,
           "wins": 0,
           "losses": 2,
           "draws": 0,
           "tradeCount": 2,
-          "endBalanceYen": 983840
-        },
-        {
-          "month": "2026-04",
-          "pnlYen": -9838,
-          "wins": 0,
-          "losses": 1,
-          "draws": 0,
-          "tradeCount": 1,
           "endBalanceYen": 974001
         },
         {
-          "month": "2026-05",
+          "month": "2026-04",
           "pnlYen": -9740,
           "wins": 0,
           "losses": 1,
@@ -367,48 +358,57 @@
           "endBalanceYen": 964261
         },
         {
+          "month": "2026-05",
+          "pnlYen": -9643,
+          "wins": 0,
+          "losses": 1,
+          "draws": 0,
+          "tradeCount": 1,
+          "endBalanceYen": 954619
+        },
+        {
           "month": "2026-06",
           "pnlYen": 0,
           "wins": 0,
           "losses": 0,
           "draws": 0,
           "tradeCount": 0,
-          "endBalanceYen": 964261
+          "endBalanceYen": 954619
         },
         {
           "month": "2026-07",
-          "pnlYen": 13342,
+          "pnlYen": 13209,
           "wins": 2,
           "losses": 1,
           "draws": 0,
           "tradeCount": 3,
-          "endBalanceYen": 977604
+          "endBalanceYen": 967827
         },
         {
           "month": "2026-08",
-          "pnlYen": 8517,
+          "pnlYen": 8432,
           "wins": 2,
           "losses": 1,
           "draws": 0,
           "tradeCount": 3,
-          "endBalanceYen": 986120
+          "endBalanceYen": 976259
         },
         {
           "month": "2026-09",
-          "pnlYen": 34439,
+          "pnlYen": 34094,
           "wins": 3,
           "losses": 1,
           "draws": 0,
           "tradeCount": 4,
-          "endBalanceYen": 1020559
+          "endBalanceYen": 1010354
         },
         {
           "month": "2026-10",
-          "pnlYen": -40214,
+          "pnlYen": -30009,
           "wins": 0,
-          "losses": 4,
+          "losses": 3,
           "draws": 0,
-          "tradeCount": 4,
+          "tradeCount": 3,
           "endBalanceYen": 980345
         },
         {
@@ -428,14 +428,14 @@
         "activeMonths": 11,
         "bestMonth": {
           "month": "2026-09",
-          "pnlYen": 34439
+          "pnlYen": 34094
         },
         "worstMonth": {
           "month": "2026-10",
-          "pnlYen": -40214
+          "pnlYen": -30009
         },
         "averageMonthlyPnlYen": -3560,
-        "totalPnlYen": -39163
+        "totalPnlYen": -39165
       }
     },
     "highOnly": {
