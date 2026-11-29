@@ -3,6 +3,11 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { getHistoricalRates } from 'dukascopy-node';
 import {
+  createRateLimiter,
+  formatTwelveDataSymbol,
+  normalizeTwelveDataResponse,
+} from './fetch-data.mjs';
+import {
   DEEP_HISTORY_LOOKBACK_DAYS,
   TUNING_REGISTERED_AT,
   TUNING_PAIRS,
@@ -18,6 +23,111 @@ export const DEFAULT_OUTPUT_DIRECTORY = path.join(projectRoot, '.deep-history');
 export const DEFAULT_STRATEGIES_DIRECTORY = path.join(projectRoot, 'strategies', 'virtual');
 export const REQUEST_PAUSE_MS = 1_500;
 export { DEEP_HISTORY_LOOKBACK_DAYS };
+
+const TWELVEDATA_API_URL = 'https://api.twelvedata.com/time_series';
+const TWELVEDATA_FETCH_TIMEOUT_MS = 30_000;
+const TWELVEDATA_RATE_LIMIT_RETRY_DELAY_MS = 65_000;
+const TWELVEDATA_PAGE_SIZE = 5_000;
+const TWELVEDATA_MAX_PAGES = 20;
+const TWELVEDATA_INTERVAL_BY_TIMEFRAME = Object.freeze({
+  m30: '30min',
+  h1: '1h',
+  h4: '4h',
+});
+
+const formatUtcDateTime = (unixSeconds) => {
+  const iso = new Date(unixSeconds * 1_000).toISOString();
+  return `${iso.slice(0, 10)} ${iso.slice(11, 19)}`;
+};
+
+export const fetchTwelveDataDeepRange = async (
+  pair,
+  timeframe,
+  {
+    from,
+    to,
+    apiKey,
+    fetchFn = fetch,
+    rateLimiter = null,
+    sleep = defaultSleep,
+    retryDelayMs = TWELVEDATA_RATE_LIMIT_RETRY_DELAY_MS,
+    pageSize = TWELVEDATA_PAGE_SIZE,
+    maxPages = TWELVEDATA_MAX_PAGES,
+  },
+) => {
+  const interval = TWELVEDATA_INTERVAL_BY_TIMEFRAME[timeframe];
+  if (!interval) {
+    throw new Error(`Twelve Data deep history is not configured for timeframe: ${timeframe}`);
+  }
+  if (!apiKey) {
+    throw new Error('TWELVEDATA_API_KEY is not set');
+  }
+
+  const fromSeconds = Math.floor(from.getTime() / 1_000);
+  const toSeconds = Math.floor(to.getTime() / 1_000);
+  const byTime = new Map();
+  let currentEndSeconds = toSeconds;
+
+  for (let page = 0; page < maxPages; page += 1) {
+    const url = new URL(TWELVEDATA_API_URL);
+    url.searchParams.set('symbol', formatTwelveDataSymbol(pair));
+    url.searchParams.set('interval', interval);
+    url.searchParams.set('outputsize', String(pageSize));
+    url.searchParams.set('timezone', 'UTC');
+    url.searchParams.set('order', 'asc');
+    url.searchParams.set('start_date', formatUtcDateTime(fromSeconds));
+    url.searchParams.set('end_date', formatUtcDateTime(currentEndSeconds));
+    url.searchParams.set('apikey', apiKey);
+
+    let payload;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (rateLimiter) {
+        await rateLimiter();
+      }
+      const response = await fetchFn(url, {
+        signal: AbortSignal.timeout(TWELVEDATA_FETCH_TIMEOUT_MS),
+      });
+      if (response.status === 429) {
+        if (attempt === 0) {
+          await sleep(retryDelayMs);
+          continue;
+        }
+        throw new Error(`Twelve Data ${pair} ${timeframe}: HTTP 429 (rate limit exceeded)`);
+      }
+      if (!response.ok) {
+        throw new Error(`Twelve Data ${pair} ${timeframe}: HTTP ${response.status}`);
+      }
+      payload = await response.json();
+      if (payload?.status === 'error' && Number(payload.code) === 429 && attempt === 0) {
+        await sleep(retryDelayMs);
+        continue;
+      }
+      break;
+    }
+
+    const pageBars = normalizeTwelveDataResponse(payload, timeframe, { nowSeconds: toSeconds });
+    if (pageBars.length === 0) {
+      break;
+    }
+    for (const bar of pageBars) {
+      if (bar.t >= fromSeconds && bar.t <= toSeconds) {
+        byTime.set(bar.t, bar);
+      }
+    }
+
+    const oldestTime = pageBars[0].t;
+    if (oldestTime <= fromSeconds || pageBars.length < pageSize) {
+      break;
+    }
+    const nextEndSeconds = oldestTime - 1;
+    if (nextEndSeconds >= currentEndSeconds) {
+      break;
+    }
+    currentEndSeconds = nextEndSeconds;
+  }
+
+  return [...byTime.values()].sort((left, right) => left.t - right.t);
+};
 
 // 完全性チェックではなく、取得ゼロに近い異常応答を弾くための tripwire。
 export const MIN_EXPECTED_BARS_BY_TIMEFRAME = Object.freeze({
@@ -249,6 +359,9 @@ export const main = async ({
   outputDirectory = DEFAULT_OUTPUT_DIRECTORY,
   strategiesDirectory = DEFAULT_STRATEGIES_DIRECTORY,
   fetchRates = getHistoricalRates,
+  apiKey = (process.env.TWELVEDATA_API_KEY ?? '').trim(),
+  fetchFn = fetch,
+  rateLimiter = null,
   now = () => new Date(),
   sleep = defaultSleep,
   log = console.log,
@@ -273,6 +386,8 @@ export const main = async ({
   );
   const rangeFrom = from.toISOString();
   const dukascopyCacheDirectory = path.join(outputDirectory, '.dukascopy-node');
+  const useTwelveData = Boolean(apiKey);
+  const effectiveRateLimiter = useTwelveData ? (rateLimiter ?? createRateLimiter({ sleep })) : null;
   let fetched = 0;
   let skipped = 0;
 
@@ -292,46 +407,63 @@ export const main = async ({
       `fetch ${pair} ${timeframe}: ${from.toISOString()} to ${to.toISOString()} ` +
         `(registeredAt anchor ${new Date(anchorRegisteredAt * 1_000).toISOString()})`,
     );
-    let rows;
-    try {
-      rows = await fetchRates({
-        instrument: pair.toLowerCase(),
-        dates: { from: new Date(from), to: new Date(to) },
-        timeframe,
-        priceType: 'bid',
-        volumes: true,
-        volumeUnits: 'units',
-        ignoreFlats: true,
-        format: 'json',
-        batchSize: profile.batchSize,
-        pauseBetweenBatchesMs: profile.pauseBetweenBatchesMs,
-        useCache: true,
-        wafTokenCache: false,
-        cacheFolderPath: dukascopyCacheDirectory,
-        retryCount: 0,
-        retryOnEmpty: false,
-        failAfterRetryCount: true,
-        pauseBetweenRetriesMs: 1_500,
+
+    let bars;
+    let source;
+    if (useTwelveData) {
+      source = 'twelvedata';
+      bars = await fetchTwelveDataDeepRange(pair, timeframe, {
+        from,
+        to,
+        apiKey,
+        fetchFn,
+        rateLimiter: effectiveRateLimiter,
+        sleep,
       });
-    } catch (error) {
-      if (isRateLimitError(error)) {
-        const rateLimitFailure = new Error(
-          `Dukascopy 429 rate limit for ${pair} ${timeframe}; stopped. Re-run the command to resume from completed cache files.`,
+    } else {
+      source = 'dukascopy';
+      let rows;
+      try {
+        rows = await fetchRates({
+          instrument: pair.toLowerCase(),
+          dates: { from: new Date(from), to: new Date(to) },
+          timeframe,
+          priceType: 'bid',
+          volumes: true,
+          volumeUnits: 'units',
+          ignoreFlats: true,
+          format: 'json',
+          batchSize: profile.batchSize,
+          pauseBetweenBatchesMs: profile.pauseBetweenBatchesMs,
+          useCache: true,
+          wafTokenCache: false,
+          cacheFolderPath: dukascopyCacheDirectory,
+          retryCount: 0,
+          retryOnEmpty: false,
+          failAfterRetryCount: true,
+          pauseBetweenRetriesMs: 1_500,
+        });
+      } catch (error) {
+        if (isRateLimitError(error)) {
+          const rateLimitFailure = new Error(
+            `Dukascopy 429 rate limit for ${pair} ${timeframe}; stopped. Re-run the command to resume from completed cache files.`,
+            { cause: error },
+          );
+          rateLimitFailure.code = 'DUKASCOPY_RATE_LIMIT';
+          throw rateLimitFailure;
+        }
+        throw new Error(
+          `Dukascopy fetch failed for ${pair} ${timeframe}: ${errorMessage(error)}`,
           { cause: error },
         );
-        rateLimitFailure.code = 'DUKASCOPY_RATE_LIMIT';
-        throw rateLimitFailure;
       }
-      throw new Error(
-        `Dukascopy fetch failed for ${pair} ${timeframe}: ${errorMessage(error)}`,
-        { cause: error },
-      );
+
+      if (!Array.isArray(rows)) {
+        throw new Error(`Dukascopy returned malformed data for ${pair} ${timeframe}`);
+      }
+      bars = normalizeBars(rows);
     }
 
-    if (!Array.isArray(rows)) {
-      throw new Error(`Dukascopy returned malformed data for ${pair} ${timeframe}`);
-    }
-    const bars = normalizeBars(rows);
     validateBars(pair, timeframe, bars);
 
     const pairDirectory = path.dirname(outputPath);
@@ -340,7 +472,7 @@ export const main = async ({
       pair,
       tf: timeframe,
       updatedAt: to.toISOString(),
-      source: 'dukascopy',
+      source,
       referenceLookbackDays: DEEP_HISTORY_LOOKBACK_DAYS,
       anchorRegisteredAt,
       range: { from: rangeFrom, to: to.toISOString() },
@@ -350,9 +482,9 @@ export const main = async ({
     await writeFile(temporaryPath, `${JSON.stringify(payload)}\n`, 'utf8');
     await rename(temporaryPath, outputPath);
     fetched += 1;
-    log(`saved ${pair} ${timeframe}: ${bars.length} bars`);
+    log(`saved ${pair} ${timeframe}: ${bars.length} bars (${source})`);
 
-    if (index < jobs.length - 1) {
+    if (!useTwelveData && index < jobs.length - 1) {
       await sleep(REQUEST_PAUSE_MS);
     }
   }

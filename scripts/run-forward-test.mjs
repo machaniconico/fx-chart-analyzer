@@ -1662,7 +1662,7 @@ const writeJsonAtomically = async (filePath, payload) => {
   await mkdir(path.dirname(filePath), { recursive: true });
   const temporaryPath = `${filePath}.tmp-${process.pid}-${Date.now()}`;
   try {
-    await writeFile(temporaryPath, `${JSON.stringify(payload, null, 2)}\n`);
+    await writeFile(temporaryPath, `${JSON.stringify(payload)}\n`);
     await rename(temporaryPath, filePath);
   } finally {
     await rm(temporaryPath, { force: true });

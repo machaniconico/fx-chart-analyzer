@@ -9,6 +9,7 @@ import {
   DEEP_HISTORY_LOOKBACK_DAYS,
   MIN_EXPECTED_BARS_BY_TIMEFRAME,
   earliestStrategyRegisteredAt,
+  fetchTwelveDataDeepRange,
   main,
   normalizeBars,
   parseCliArgs,
@@ -379,5 +380,93 @@ describe('fetch-deep-history orchestration', () => {
     ).resolves.toEqual({ total: 0, fetched: 0, skipped: 0 });
     expect(fetchRates).not.toHaveBeenCalled();
     expect(logs).toEqual([CLI_USAGE]);
+  });
+
+  it('paginates backwards with Twelve Data end_date and saves source=twelvedata', async () => {
+    const outputDirectory = await mkdtemp(path.join(os.tmpdir(), 'fx-deep-history-td-'));
+    const strategiesDirectory = await writeStrategyFixtures(outputDirectory, [TUNING_REGISTERED_AT]);
+    const hour = 3600;
+    const toDate = new Date(Date.UTC(2026, 10, 29, 0, 0, 0));
+    const fromDate = new Date((TUNING_REGISTERED_AT - DEEP_HISTORY_LOOKBACK_DAYS * 86_400) * 1_000);
+
+    const makeTdValues = (count, startSec) =>
+      Array.from({ length: count }, (_, idx) => {
+        const iso = new Date((startSec + idx * hour) * 1_000).toISOString();
+        return {
+          datetime: `${iso.slice(0, 10)} ${iso.slice(11, 19)}`,
+          open: '150.10',
+          high: '150.50',
+          low: '150.00',
+          close: '150.40',
+        };
+      });
+
+    // Test direct pagination with small pageSize=2
+    const p1Start = Math.floor(toDate.getTime() / 1_000) - 3 * hour;
+    const p2Start = p1Start - 2 * hour;
+    const paginatedFetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        json: async () => ({ status: 'ok', values: makeTdValues(2, p1Start) }),
+      })
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        json: async () => ({ status: 'ok', values: makeTdValues(2, p2Start) }),
+      })
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        json: async () => ({ status: 'ok', values: [] }),
+      });
+
+    const pagedBars = await fetchTwelveDataDeepRange('USDJPY', 'h1', {
+      from: new Date(p2Start * 1_000),
+      to: toDate,
+      apiKey: 'test-key',
+      fetchFn: paginatedFetch,
+      pageSize: 2,
+      sleep: async () => {},
+    });
+    expect(paginatedFetch).toHaveBeenCalledTimes(2);
+    expect(pagedBars).toHaveLength(4);
+    expect(pagedBars[0].t).toBe(p2Start);
+    expect(pagedBars.at(-1).t).toBe(p1Start + hour);
+
+    // Test end-to-end main() writing source='twelvedata'
+    const fullStart = Math.ceil(fromDate.getTime() / 1_000 / hour) * hour;
+    const mainFetch = vi.fn().mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => ({
+        status: 'ok',
+        values: makeTdValues(MIN_EXPECTED_BARS_BY_TIMEFRAME.h1, fullStart),
+      }),
+    });
+
+    try {
+      const summary = await main({
+        args: ['--pair', 'USDJPY', '--timeframe', 'h1'],
+        outputDirectory,
+        strategiesDirectory,
+        apiKey: 'test-key',
+        fetchFn: mainFetch,
+        rateLimiter: async () => {},
+        now: () => toDate,
+        sleep: async () => {},
+        log: () => {},
+      });
+
+      expect(summary).toEqual({ total: 1, fetched: 1, skipped: 0 });
+      const saved = JSON.parse(
+        await readFile(path.join(outputDirectory, 'USDJPY', 'h1.json'), 'utf8'),
+      );
+      expect(saved.source).toBe('twelvedata');
+      expect(saved.bars).toHaveLength(MIN_EXPECTED_BARS_BY_TIMEFRAME.h1);
+    } finally {
+      await rm(outputDirectory, { recursive: true, force: true });
+    }
   });
 });
