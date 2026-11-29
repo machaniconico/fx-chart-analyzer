@@ -67,10 +67,12 @@ jobs:
       - name: Drop empty Dukascopy cache entries
         run: find .dukascopy-cache -type f -size 0 -delete 2>/dev/null || true
 
-      # Dukascopy 全滅時(障害/ブロック)でもカレンダー/COT/統計/デプロイは続行する。
-      # リポジトリにコミット済みの既存データがフォールバックになる。
-      - name: Fetch latest FX data from Dukascopy
+      # 一次ソース(TWELVEDATA_API_KEY設定時は Twelve Data、未設定時は Dukascopy)が全滅しても
+      # カレンダー/COT/統計/デプロイは続行する。リポジトリにコミット済みの既存データがフォールバックになる。
+      - name: Fetch latest FX data
         continue-on-error: true
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
         run: npm run fetch:data
 
       - name: Save Dukascopy cache

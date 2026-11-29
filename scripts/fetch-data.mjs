@@ -29,7 +29,20 @@ const M30_LOOKBACK_DAYS = 120;
 const H1_LOOKBACK_DAYS = 730;
 const D1_LOOKBACK_DAYS = 3400;
 const DUKASCOPY_TIMEOUT_MS = 90_000;
+const TWELVEDATA_API_URL = 'https://api.twelvedata.com/time_series';
+const TWELVEDATA_FETCH_TIMEOUT_MS = 30_000;
+const TWELVEDATA_MIN_REQUEST_INTERVAL_MS = 8_000;
+const TWELVEDATA_RATE_LIMIT_RETRY_DELAY_MS = 65_000;
 const YAHOO_FETCH_TIMEOUT_MS = 30_000;
+
+const PRIMARY_SOURCES = new Set(['twelvedata', 'dukascopy']);
+const TWELVEDATA_TIMEFRAME_PARAMS = {
+  m15: { interval: '15min', outputsize: 5000 },
+  m30: { interval: '30min', outputsize: 5000 },
+  h1: { interval: '1h', outputsize: 5000 },
+  h4: { interval: '4h', outputsize: 2500 },
+  d1: { interval: '1day', outputsize: 2500 },
+};
 
 const dayMs = 24 * 60 * 60 * 1000;
 const daySeconds = 24 * 60 * 60;
@@ -74,6 +87,164 @@ const normalizeBar = (row) => ({
   c: Number(row.close),
   v: Number(row.volume ?? 0),
 });
+
+const defaultSleep = (ms) =>
+  new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    timer.unref?.();
+  });
+
+export const formatTwelveDataSymbol = (pair) => {
+  if (typeof pair !== 'string' || !/^[A-Z]{6}$/.test(pair)) {
+    throw new Error(`Invalid FX pair for Twelve Data: ${pair}`);
+  }
+  return `${pair.slice(0, 3)}/${pair.slice(3)}`;
+};
+
+export const parseTwelveDataTimestamp = (datetime, tf) => {
+  if (typeof datetime !== 'string' || !datetime.trim()) {
+    throw new Error(`Invalid Twelve Data datetime: ${datetime}`);
+  }
+  const trimmed = datetime.trim();
+  let iso;
+  if (tf === 'd1' && /^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    iso = `${trimmed}T00:00:00Z`;
+  } else if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(trimmed)) {
+    iso = `${trimmed.replace(' ', 'T')}Z`;
+  } else if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
+    iso = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed) ? trimmed : `${trimmed}Z`;
+  } else {
+    throw new Error(`Unsupported Twelve Data datetime format: ${datetime}`);
+  }
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) {
+    throw new Error(`Unparseable Twelve Data datetime: ${datetime}`);
+  }
+  return Math.floor(ms / 1000);
+};
+
+export const normalizeTwelveDataResponse = (
+  payload,
+  tf,
+  { nowSeconds = Math.floor(Date.now() / 1000) } = {},
+) => {
+  const barSeconds = barSecondsByTimeframe[tf];
+  if (!TWELVEDATA_TIMEFRAME_PARAMS[tf] || !barSeconds) {
+    throw new Error(`Twelve Data is not configured for timeframe: ${tf}`);
+  }
+  if (payload?.status === 'error') {
+    const code = payload.code ? ` (code ${payload.code})` : '';
+    throw new Error(`Twelve Data ${tf} error${code}: ${payload.message ?? 'unknown error'}`);
+  }
+  if (!Array.isArray(payload?.values)) {
+    throw new Error(`Twelve Data ${tf}: malformed time_series response`);
+  }
+
+  const currentUtcDayStart = Math.floor(nowSeconds / daySeconds) * daySeconds;
+  const dedupedByTime = new Map();
+  for (const row of payload.values) {
+    if (!row || typeof row !== 'object') continue;
+    let t;
+    try {
+      t = parseTwelveDataTimestamp(row.datetime, tf);
+    } catch {
+      continue;
+    }
+    const o = Number(row.open);
+    const h = Number(row.high);
+    const l = Number(row.low);
+    const c = Number(row.close);
+    const rawVolume = row.volume === undefined || row.volume === null || row.volume === ''
+      ? 0
+      : Number(row.volume);
+    const v = Number.isFinite(rawVolume) && rawVolume >= 0 ? rawVolume : 0;
+
+    if (![o, h, l, c].every(Number.isFinite)) continue;
+    if (o <= 0 || c <= 0 || h < l || l > Math.min(o, c) || h < Math.max(o, c)) continue;
+
+    if (tf === 'd1') {
+      if (t >= currentUtcDayStart) continue;
+    } else if (t % barSeconds !== 0 || t > nowSeconds - barSeconds) {
+      continue;
+    }
+
+    dedupedByTime.set(t, { t, o, h, l, c, v });
+  }
+
+  return [...dedupedByTime.values()].sort((a, b) => a.t - b.t);
+};
+
+export const createRateLimiter = ({
+  minIntervalMs = TWELVEDATA_MIN_REQUEST_INTERVAL_MS,
+  sleep = defaultSleep,
+  now = Date.now,
+} = {}) => {
+  let lastCallMs = -Infinity;
+  return async () => {
+    const elapsed = now() - lastCallMs;
+    if (elapsed < minIntervalMs) {
+      await sleep(minIntervalMs - elapsed);
+    }
+    lastCallMs = now();
+  };
+};
+
+export const fetchTwelveDataTimeframe = async (
+  pair,
+  tf,
+  {
+    apiKey = (process.env.TWELVEDATA_API_KEY ?? '').trim(),
+    fetchFn = fetch,
+    rateLimiter = null,
+    retryDelayMs = TWELVEDATA_RATE_LIMIT_RETRY_DELAY_MS,
+    sleep = defaultSleep,
+    nowSeconds,
+  } = {},
+) => {
+  const params = TWELVEDATA_TIMEFRAME_PARAMS[tf];
+  if (!params) {
+    throw new Error(`Twelve Data is not configured for timeframe: ${tf}`);
+  }
+  if (!apiKey) {
+    throw new Error('TWELVEDATA_API_KEY is not set');
+  }
+
+  const url = new URL(TWELVEDATA_API_URL);
+  url.searchParams.set('symbol', formatTwelveDataSymbol(pair));
+  url.searchParams.set('interval', params.interval);
+  url.searchParams.set('outputsize', String(params.outputsize));
+  url.searchParams.set('timezone', 'UTC');
+  url.searchParams.set('order', 'asc');
+  url.searchParams.set('apikey', apiKey);
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (rateLimiter) {
+      await rateLimiter();
+    }
+    const response = await fetchFn(url, {
+      signal: AbortSignal.timeout(TWELVEDATA_FETCH_TIMEOUT_MS),
+    });
+    if (response.status === 429) {
+      if (attempt === 0) {
+        console.warn(`  Twelve Data rate-limited (${pair} ${tf}); waiting ${Math.round(retryDelayMs / 1000)}s to retry once`);
+        await sleep(retryDelayMs);
+        continue;
+      }
+      throw new Error(`Twelve Data ${pair} ${tf}: HTTP 429 (rate limit exceeded)`);
+    }
+    if (!response.ok) {
+      throw new Error(`Twelve Data ${pair} ${tf}: HTTP ${response.status}`);
+    }
+    const payload = await response.json();
+    if (payload?.status === 'error' && Number(payload.code) === 429 && attempt === 0) {
+      console.warn(`  Twelve Data rate-limited (${pair} ${tf}); waiting ${Math.round(retryDelayMs / 1000)}s to retry once`);
+      await sleep(retryDelayMs);
+      continue;
+    }
+    return normalizeTwelveDataResponse(payload, tf, nowSeconds === undefined ? undefined : { nowSeconds });
+  }
+  throw new Error(`Twelve Data ${pair} ${tf}: exhausted retries`);
+};
 
 const yahooNumber = (value) => {
   if (value === null || value === undefined) {
@@ -323,10 +494,12 @@ export const buildSourceHealth = ({ sources, previousHealth, nowMs = Date.now() 
   const fallbackTimeframes = new Set();
   for (const entry of sources) {
     const source = typeof entry === 'string' ? entry : entry?.source;
-    if (Object.hasOwn(counts, source)) {
+    if (source === 'twelvedata') {
+      counts.twelvedata = (counts.twelvedata ?? 0) + 1;
+    } else if (Object.hasOwn(counts, source)) {
       counts[source] += 1;
     }
-    if (source === 'dukascopy' && SOURCE_HEALTH_TIMEFRAMES.includes(entry?.timeframe)) {
+    if (PRIMARY_SOURCES.has(source) && SOURCE_HEALTH_TIMEFRAMES.includes(entry?.timeframe)) {
       primarySuccessTimeframes.add(entry.timeframe);
     }
     if (source === 'yahoo-fallback') {
@@ -339,7 +512,7 @@ export const buildSourceHealth = ({ sources, previousHealth, nowMs = Date.now() 
     primarySuccessTimeframes.delete(timeframe);
   }
 
-  const primaryOkThisRun = counts.dukascopy > 0;
+  const primaryOkThisRun = (counts.twelvedata ?? 0) + counts.dukascopy > 0;
   const updatedAt = new Date(nowMs).toISOString();
   const timeframeTrackingSince =
     previousHealth != null && Object.hasOwn(previousHealth, 'timeframeTrackingSince')
@@ -539,31 +712,44 @@ export const repairDailyClosesFromNextOpen = (dailyBars) => {
   return repaired;
 };
 
+const primarySourceLabel = (primarySource) =>
+  primarySource === 'twelvedata' ? 'Twelve Data' : 'Dukascopy';
+
 export const fetchTimeframeWithFallback = async (
   pair,
   tf,
   lookbackDays,
   {
+    primarySource = 'dukascopy',
     fetchPrimary = fetchTimeframe,
     fetchYahoo = fetchYahooTimeframe,
     readExisting = readExistingBars,
     nowMs = Date.now(),
   } = {},
 ) => {
+  const label = primarySourceLabel(primarySource);
   try {
-    const bars = latest(await fetchPrimary(pair, tf, lookbackDays), tf);
-    validateBars(pair, tf, bars);
+    const incomingBars = await fetchPrimary(pair, tf, lookbackDays);
+    if (incomingBars.length === 0) {
+      throw new Error(`${pair} ${tf}: ${label} returned 0 bars`);
+    }
     const existingBars = await readExisting(pair, tf);
-    assertPrimaryResponseUsable(pair, tf, bars, existingBars, { nowMs });
-    return { bars, source: 'dukascopy', validateOptions: {}, shouldWrite: true };
-  } catch (dukascopyError) {
-    console.warn(`  Dukascopy failed for ${pair} ${tf}: ${formatError(dukascopyError)}; trying Yahoo fallback`);
+    assertPrimaryResponseUsable(pair, tf, incomingBars, existingBars, { nowMs });
+    const mergedBars =
+      primarySource === 'twelvedata' && Array.isArray(existingBars)
+        ? mergeAppendOnlyBars(existingBars, incomingBars)
+        : incomingBars;
+    const bars = latest(mergedBars, tf);
+    validateBars(pair, tf, bars);
+    return { bars, source: primarySource, validateOptions: {}, shouldWrite: true };
+  } catch (primaryError) {
+    console.warn(`  ${label} failed for ${pair} ${tf}: ${formatError(primaryError)}; trying Yahoo fallback`);
     try {
       const yahooBars = await fetchYahoo(pair, tf);
       return await buildYahooFallbackBars(pair, tf, yahooBars, { readExisting });
     } catch (yahooError) {
       throw new Error(
-        `Dukascopy failed: ${formatError(dukascopyError)}; Yahoo fallback failed: ${formatError(yahooError)}`,
+        `${label} failed: ${formatError(primaryError)}; Yahoo fallback failed: ${formatError(yahooError)}`,
       );
     }
   }
@@ -572,20 +758,30 @@ export const fetchTimeframeWithFallback = async (
 export const fetchDailyWithFallback = async (
   pair,
   {
+    primarySource = 'dukascopy',
     fetchPrimary = fetchTimeframe,
     fetchYahoo = fetchYahooTimeframe,
     readExisting = readExistingBars,
     nowMs = Date.now(),
   } = {},
 ) => {
+  const label = primarySourceLabel(primarySource);
   try {
-    const bars = latest(await fetchPrimary(pair, 'd1', D1_LOOKBACK_DAYS), 'd1');
-    validateBars(pair, 'd1', bars);
+    const incomingBars = await fetchPrimary(pair, 'd1', D1_LOOKBACK_DAYS);
+    if (incomingBars.length === 0) {
+      throw new Error(`${pair} d1: ${label} returned 0 bars`);
+    }
     const existingBars = await readExisting(pair, 'd1');
-    assertPrimaryResponseUsable(pair, 'd1', bars, existingBars, { nowMs });
-    return { bars, source: 'dukascopy', validateOptions: {}, shouldWrite: true };
-  } catch (dukascopyError) {
-    console.warn(`  Dukascopy failed for ${pair} d1: ${formatError(dukascopyError)}; trying Yahoo h1->d1 fallback`);
+    assertPrimaryResponseUsable(pair, 'd1', incomingBars, existingBars, { nowMs });
+    const mergedBars =
+      primarySource === 'twelvedata' && Array.isArray(existingBars)
+        ? mergeAppendOnlyBars(existingBars, incomingBars)
+        : incomingBars;
+    const bars = latest(mergedBars, 'd1');
+    validateBars(pair, 'd1', bars);
+    return { bars, source: primarySource, validateOptions: {}, shouldWrite: true };
+  } catch (primaryError) {
+    console.warn(`  ${label} failed for ${pair} d1: ${formatError(primaryError)}; trying Yahoo h1->d1 fallback`);
     try {
       const existingBars = await readExisting(pair, 'd1');
       const dailyBars = Array.isArray(existingBars)
@@ -594,7 +790,7 @@ export const fetchDailyWithFallback = async (
       return await buildYahooFallbackBars(pair, 'd1', dailyBars, { readExisting });
     } catch (yahooError) {
       throw new Error(
-        `Dukascopy failed: ${formatError(dukascopyError)}; Yahoo fallback failed: ${formatError(yahooError)}`,
+        `${label} failed: ${formatError(primaryError)}; Yahoo fallback failed: ${formatError(yahooError)}`,
       );
     }
   }
@@ -603,30 +799,51 @@ export const fetchDailyWithFallback = async (
 export const fetchH1AndH4WithFallback = async (
   pair,
   {
+    primarySource = 'dukascopy',
     fetchPrimary = fetchTimeframe,
     fetchYahoo = fetchYahooTimeframe,
     readExisting = readExistingBars,
     nowMs = Date.now(),
   } = {},
 ) => {
+  const label = primarySourceLabel(primarySource);
   try {
     const h1Raw = await fetchPrimary(pair, 'h1', H1_LOOKBACK_DAYS);
-    const h1 = latest(h1Raw, 'h1');
-    const h4 = latest(aggregateH4(h1Raw), 'h4');
-    validateBars(pair, 'h1', h1);
-    validateBars(pair, 'h4', h4);
+    if (h1Raw.length === 0) {
+      throw new Error(`${pair} h1: ${label} returned 0 bars`);
+    }
     const [existingH1, existingH4] = await Promise.all([
       readExisting(pair, 'h1'),
       readExisting(pair, 'h4'),
     ]);
-    assertPrimaryResponseUsable(pair, 'h1', h1, existingH1, { nowMs });
-    assertPrimaryResponseUsable(pair, 'h4', h4, existingH4, { nowMs });
+    assertPrimaryResponseUsable(pair, 'h1', h1Raw, existingH1, { nowMs });
+    const h1Merged =
+      primarySource === 'twelvedata' && Array.isArray(existingH1)
+        ? mergeAppendOnlyBars(existingH1, h1Raw)
+        : h1Raw;
+    const h1 = latest(h1Merged, 'h1');
+    let h4Incoming = aggregateH4(h1Raw, { dropIncompleteTail: primarySource === 'twelvedata' });
+    let h4Merged =
+      primarySource === 'twelvedata' && Array.isArray(existingH4)
+        ? mergeAppendOnlyBars(existingH4, h4Incoming)
+        : h4Incoming;
+    if (primarySource === 'twelvedata' && h4Merged.length < MIN_EXPECTED_BARS_BY_TIMEFRAME.h4) {
+      h4Incoming = await fetchPrimary(pair, 'h4', H1_LOOKBACK_DAYS);
+      h4Merged = Array.isArray(existingH4) ? mergeAppendOnlyBars(existingH4, h4Incoming) : h4Incoming;
+    }
+    if (h4Incoming.length === 0) {
+      throw new Error(`${pair} h4: ${label} returned 0 bars`);
+    }
+    assertPrimaryResponseUsable(pair, 'h4', h4Incoming, existingH4, { nowMs });
+    const h4 = latest(h4Merged, 'h4');
+    validateBars(pair, 'h1', h1);
+    validateBars(pair, 'h4', h4);
     return {
-      h1: { bars: h1, source: 'dukascopy', validateOptions: {}, shouldWrite: true },
-      h4: { bars: h4, source: 'dukascopy', validateOptions: {}, shouldWrite: true },
+      h1: { bars: h1, source: primarySource, validateOptions: {}, shouldWrite: true },
+      h4: { bars: h4, source: primarySource, validateOptions: {}, shouldWrite: true },
     };
-  } catch (dukascopyError) {
-    console.warn(`  Dukascopy failed for ${pair} h1/h4: ${formatError(dukascopyError)}; trying Yahoo fallback`);
+  } catch (primaryError) {
+    console.warn(`  ${label} failed for ${pair} h1/h4: ${formatError(primaryError)}; trying Yahoo fallback`);
     try {
       const yahooH1 = await fetchYahoo(pair, 'h1');
       const h1 = await buildYahooFallbackBars(pair, 'h1', yahooH1, { readExisting });
@@ -639,7 +856,7 @@ export const fetchH1AndH4WithFallback = async (
       return { h1, h4 };
     } catch (yahooError) {
       throw new Error(
-        `Dukascopy failed: ${formatError(dukascopyError)}; Yahoo fallback failed: ${formatError(yahooError)}`,
+        `${label} failed: ${formatError(primaryError)}; Yahoo fallback failed: ${formatError(yahooError)}`,
       );
     }
   }
@@ -681,6 +898,25 @@ export const aggregateH4 = (h1Bars, { dropIncompleteTail = false } = {}) => {
 export const main = async () => {
   await mkdir(outputDir, { recursive: true });
 
+  const twelveDataApiKey = (process.env.TWELVEDATA_API_KEY ?? '').trim();
+  const primaryOptions = twelveDataApiKey
+    ? (() => {
+        const rateLimiter = createRateLimiter();
+        console.log('Primary source: Twelve Data (paced for free-tier rate limit).');
+        return {
+          primarySource: 'twelvedata',
+          fetchPrimary: (pair, tf) =>
+            fetchTwelveDataTimeframe(pair, tf, { apiKey: twelveDataApiKey, rateLimiter }),
+        };
+      })()
+    : (() => {
+        console.log('Primary source: Dukascopy (set TWELVEDATA_API_KEY to use Twelve Data).');
+        return {
+          primarySource: 'dukascopy',
+          fetchPrimary: fetchTimeframe,
+        };
+      })();
+
   // 時間足単位で失敗を許容する: 失敗した組合せは既存JSONを温存してスキップし、
   // 部分更新でもデプロイを止めない(fetch-calendar/cot と同じ方針)。
   const failures = [];
@@ -698,7 +934,7 @@ export const main = async () => {
   for (const pair of PAIRS) {
     console.log(`Fetching ${pair} m15...`);
     await tryUpdate(pair, 'm15', async () => {
-      const m15 = await fetchTimeframeWithFallback(pair, 'm15', M15_LOOKBACK_DAYS);
+      const m15 = await fetchTimeframeWithFallback(pair, 'm15', M15_LOOKBACK_DAYS, primaryOptions);
       const message = await persistBars(pair, 'm15', m15);
       processedSources.push({ timeframe: 'm15', source: m15.source });
       console.log(`  ${message}`);
@@ -706,7 +942,7 @@ export const main = async () => {
 
     console.log(`Fetching ${pair} m30...`);
     await tryUpdate(pair, 'm30', async () => {
-      const m30 = await fetchTimeframeWithFallback(pair, 'm30', M30_LOOKBACK_DAYS);
+      const m30 = await fetchTimeframeWithFallback(pair, 'm30', M30_LOOKBACK_DAYS, primaryOptions);
       const message = await persistBars(pair, 'm30', m30);
       processedSources.push({ timeframe: 'm30', source: m30.source });
       console.log(`  ${message}`);
@@ -714,7 +950,7 @@ export const main = async () => {
 
     console.log(`Fetching ${pair} h1...`);
     await tryUpdate(pair, 'h1/h4', async () => {
-      const { h1, h4 } = await fetchH1AndH4WithFallback(pair);
+      const { h1, h4 } = await fetchH1AndH4WithFallback(pair, primaryOptions);
       const h1Message = await persistBars(pair, 'h1', h1);
       processedSources.push({ timeframe: 'h1', source: h1.source });
       const h4Message = await persistBars(pair, 'h4', h4);
@@ -724,7 +960,7 @@ export const main = async () => {
 
     console.log(`Fetching ${pair} d1...`);
     await tryUpdate(pair, 'd1', async () => {
-      const d1 = await fetchDailyWithFallback(pair);
+      const d1 = await fetchDailyWithFallback(pair, primaryOptions);
       const message = await persistBars(pair, 'd1', d1);
       processedSources.push({ timeframe: 'd1', source: d1.source });
       console.log(`  ${message}`);

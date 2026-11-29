@@ -66,6 +66,7 @@ describe('stalenessWarningMessage', () => {
 
 describe('data source helpers', () => {
   it('labels sources, defaulting unknown to the primary source', () => {
+    expect(dataSourceLabel('twelvedata')).toBe('Twelve Data');
     expect(dataSourceLabel('dukascopy')).toBe('Dukascopy');
     expect(dataSourceLabel('yahoo-fallback')).toBe('Yahoo(代替)');
     expect(dataSourceLabel(undefined)).toBe('Dukascopy');
@@ -73,13 +74,14 @@ describe('data source helpers', () => {
 
   it('detects the fallback source', () => {
     expect(isFallbackSource('yahoo-fallback')).toBe(true);
+    expect(isFallbackSource('twelvedata')).toBe(false);
     expect(isFallbackSource('dukascopy')).toBe(false);
     expect(isFallbackSource(undefined)).toBe(false);
   });
 
   it('detects fallback across a set of sources', () => {
     expect(anyFallbackSource(['dukascopy', 'yahoo-fallback'])).toBe(true);
-    expect(anyFallbackSource(['dukascopy', undefined])).toBe(false);
+    expect(anyFallbackSource(['twelvedata', 'dukascopy', undefined])).toBe(false);
     expect(anyFallbackSource([])).toBe(false);
   });
 });

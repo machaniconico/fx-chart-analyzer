@@ -14,7 +14,7 @@ export interface DataFile {
   pair: Pair;
   tf: Timeframe;
   updatedAt: string;
-  source?: 'dukascopy' | 'yahoo-fallback';
+  source?: 'twelvedata' | 'dukascopy' | 'yahoo-fallback';
   bars: Bar[];
 }
 
@@ -87,8 +87,11 @@ export const stalenessWarningMessage = (ageDays: number): string =>
   `⚠ データが約${Math.max(1, Math.round(ageDays))}日間更新されていません。表示中の価格・分析は最新の相場を反映していません`;
 
 /** データ源の表示名。source 未指定(旧データ)は一次ソース扱いにする。 */
-export const dataSourceLabel = (source: DataFile['source']): string =>
-  source === 'yahoo-fallback' ? 'Yahoo(代替)' : 'Dukascopy';
+export const dataSourceLabel = (source: DataFile['source']): string => {
+  if (source === 'yahoo-fallback') return 'Yahoo(代替)';
+  if (source === 'twelvedata') return 'Twelve Data';
+  return 'Dukascopy';
+};
 
 /** フォールバック(代替)ソースか。 */
 export const isFallbackSource = (source: DataFile['source']): boolean =>

@@ -77,6 +77,7 @@ describe('causal time contracts', () => {
     const options = { timeUnit: U, asOf, timeframeMs: 3600000, source: 'dukascopy', spreadPrice: 0.01, eventBlocked: false };
     expect(classifyRegime(futureChanged, options)).toEqual(classifyRegime(bars.slice(0, 65), options));
     expect(classifyRegime(bars, options).regime).toBe('trend_up');
+    expect(classifyRegime(bars, { ...options, source: 'twelvedata' }).regime).toBe('trend_up');
   });
   it('defaults to no new entries on missing event/spread or stale/fallback input', () => {
     const options = { timeUnit: U, asOf: 70 * 3600000, timeframeMs: 3600000, source: 'dukascopy', spreadPrice: 0.01, eventBlocked: false };
