@@ -690,4 +690,28 @@ describe('freshness gate stages', () => {
     expect(checks.evaluateDerivedFreshnessFn).toHaveBeenCalledOnce();
     expect(checks.checkDataPrFn).toHaveBeenCalledOnce();
   });
+
+  it('reports Twelve Data counts in source breakdown and passes primary-source health', async () => {
+    const checks = makeChecks();
+    const health = baseHealth({
+      sources: { twelvedata: 30, dukascopy: 0, 'yahoo-fallback': 0 },
+      primaryOkThisRun: true,
+    });
+    checks.readSourceHealthFn.mockResolvedValue({
+      health,
+      healthFileExists: true,
+      healthReadError: null,
+    });
+
+    const exitCode = await runFreshnessGate({
+      args: ['--stage=pre-commit'],
+      nowMs: NOW,
+      ...checks,
+      evaluateSourceHealthFn: evaluateSourceHealth,
+    });
+
+    expect(exitCode).toBe(0);
+    expect(checks.log).toHaveBeenCalledWith(expect.stringContaining('twelvedata=30'));
+    expect(checks.log).toHaveBeenCalledWith(expect.stringContaining('Twelve Data last succeeded'));
+  });
 });

@@ -4,12 +4,17 @@ import {
   aggregateDailyFromH1,
   aggregateH4,
   buildSourceHealth,
+  createRateLimiter,
   fetchDailyWithFallback,
   fetchH1AndH4WithFallback,
   fetchTimeframe,
   fetchTimeframeWithFallback,
+  fetchTwelveDataTimeframe,
+  formatTwelveDataSymbol,
   mergeAppendOnlyBars,
+  normalizeTwelveDataResponse,
   normalizeYahooChartResponse,
+  parseTwelveDataTimestamp,
   repairDailyClosesFromNextOpen,
   withTimeout,
 } from './fetch-data.mjs';
@@ -644,5 +649,200 @@ describe('Yahoo h4 aggregation', () => {
         v: 0,
       },
     ]);
+  });
+});
+
+describe('Twelve Data primary source', () => {
+  it('formats FX pair symbols and parses UTC timestamps', () => {
+    expect(formatTwelveDataSymbol('USDJPY')).toBe('USD/JPY');
+    expect(formatTwelveDataSymbol('EURUSD')).toBe('EUR/USD');
+    expect(() => formatTwelveDataSymbol('USD/JPY')).toThrow(/Invalid FX pair/);
+
+    expect(parseTwelveDataTimestamp('2026-11-27 14:00:00', 'h1')).toBe(
+      Date.UTC(2026, 10, 27, 14, 0, 0) / 1000,
+    );
+    expect(parseTwelveDataTimestamp('2026-11-27', 'd1')).toBe(
+      Date.UTC(2026, 10, 27, 0, 0, 0) / 1000,
+    );
+  });
+
+  it('normalizes intraday and daily responses while dropping forming or invalid bars', () => {
+    const nowSeconds = Date.UTC(2026, 10, 27, 15, 30, 0) / 1000;
+    const h1Bars = normalizeTwelveDataResponse(
+      {
+        status: 'ok',
+        values: [
+          { datetime: '2026-11-27 14:00:00', open: '150.10', high: '150.50', low: '150.00', close: '150.40' },
+          // Forming h1 bar (starts at 15:00, now is 15:30) must be dropped.
+          { datetime: '2026-11-27 15:00:00', open: '150.40', high: '150.60', low: '150.30', close: '150.55' },
+          // Invalid OHLC (low > open) must be dropped.
+          { datetime: '2026-11-27 13:00:00', open: '150.00', high: '150.50', low: '150.10', close: '150.20' },
+        ],
+      },
+      'h1',
+      { nowSeconds },
+    );
+    expect(h1Bars).toEqual([
+      {
+        t: Date.UTC(2026, 10, 27, 14, 0, 0) / 1000,
+        o: 150.1,
+        h: 150.5,
+        l: 150,
+        c: 150.4,
+        v: 0,
+      },
+    ]);
+
+    const d1Bars = normalizeTwelveDataResponse(
+      {
+        status: 'ok',
+        values: [
+          { datetime: '2026-11-26', open: '150.00', high: '151.00', low: '149.50', close: '150.80' },
+          // Current UTC day (2026-11-27) is still forming and must be dropped.
+          { datetime: '2026-11-27', open: '150.80', high: '151.20', low: '150.50', close: '150.90' },
+        ],
+      },
+      'd1',
+      { nowSeconds },
+    );
+    expect(d1Bars).toHaveLength(1);
+    expect(d1Bars[0].t).toBe(Date.UTC(2026, 10, 26, 0, 0, 0) / 1000);
+  });
+
+  it('throws on Twelve Data API error payloads', () => {
+    expect(() =>
+      normalizeTwelveDataResponse({ status: 'error', code: 401, message: 'Invalid API key' }, 'h1'),
+    ).toThrow(/code 401.*Invalid API key/);
+  });
+
+  it('paces consecutive requests via createRateLimiter', async () => {
+    let clock = 10_000;
+    const sleeps = [];
+    const limiter = createRateLimiter({
+      minIntervalMs: 8_000,
+      now: () => clock,
+      sleep: async (ms) => {
+        sleeps.push(ms);
+        clock += ms;
+      },
+    });
+
+    await limiter();
+    clock += 2_000;
+    await limiter();
+
+    expect(sleeps).toEqual([6_000]);
+  });
+
+  it('retries once on HTTP 429 and sends expected query params', async () => {
+    const nowSeconds = Date.UTC(2026, 10, 27, 15, 30, 0) / 1000;
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 429, ok: false })
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        json: async () => ({
+          status: 'ok',
+          values: [
+            { datetime: '2026-11-27 14:00:00', open: '1.10', high: '1.12', low: '1.09', close: '1.11' },
+          ],
+        }),
+      });
+
+    const bars = await fetchTwelveDataTimeframe('EURUSD', 'h1', {
+      apiKey: 'secret-key',
+      fetchFn,
+      sleep,
+      retryDelayMs: 1000,
+      nowSeconds,
+    });
+
+    expect(sleep).toHaveBeenCalledWith(1000);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    const calledUrl = fetchFn.mock.calls[0][0];
+    expect(calledUrl.searchParams.get('symbol')).toBe('EUR/USD');
+    expect(calledUrl.searchParams.get('interval')).toBe('1h');
+    expect(calledUrl.searchParams.get('timezone')).toBe('UTC');
+    expect(calledUrl.searchParams.get('order')).toBe('asc');
+    expect(calledUrl.searchParams.get('apikey')).toBe('secret-key');
+    expect(bars).toHaveLength(1);
+  });
+
+  it('counts twelvedata as primary success in buildSourceHealth', () => {
+    const result = buildSourceHealth({
+      sources: [
+        { timeframe: 'm15', source: 'twelvedata' },
+        { timeframe: 'm30', source: 'twelvedata' },
+        { timeframe: 'h1', source: 'twelvedata' },
+        { timeframe: 'h4', source: 'twelvedata' },
+        { timeframe: 'd1', source: 'twelvedata' },
+      ],
+      previousHealth: { lastPrimarySuccessAt: '2026-07-20T21:00:00.000Z' },
+      nowMs: NOW,
+    });
+
+    expect(result.primaryOkThisRun).toBe(true);
+    expect(result.sources).toEqual({ dukascopy: 0, 'yahoo-fallback': 0, twelvedata: 5 });
+    expect(result.lastPrimarySuccessAt).toBe('2026-07-27T21:52:00.000Z');
+    expect(result.lastPrimarySuccessByTimeframe.m15).toBe('2026-07-27T21:52:00.000Z');
+  });
+
+  it('merges Twelve Data primary bars with existing history and rejects stale responses', async () => {
+    const step = 3600;
+    const endTime = Math.floor(NOW / 1000) - step;
+    const existing = makeBars({ count: 2000, endTime: endTime - 2 * step, stepSeconds: step });
+    const incoming = makeBars({ count: 10, endTime, stepSeconds: step, price: 105 });
+
+    const fresh = await fetchTimeframeWithFallback('USDJPY', 'h1', 730, {
+      primarySource: 'twelvedata',
+      fetchPrimary: vi.fn().mockResolvedValue(incoming),
+      fetchYahoo: vi.fn(),
+      readExisting: vi.fn().mockResolvedValue(existing),
+      nowMs: NOW,
+    });
+    expect(fresh.source).toBe('twelvedata');
+    expect(fresh.bars).toHaveLength(2000);
+    expect(fresh.bars.at(-1).t).toBe(endTime);
+
+    // Stale Twelve Data response must be rejected BEFORE merging onto fresh existing bars.
+    const staleIncoming = makeBars({
+      count: 10,
+      endTime: endTime - (PRIMARY_STALE_LIMIT_HOURS_BY_TIMEFRAME.h1 + 5) * step,
+      stepSeconds: step,
+    });
+    const yahooBars = makeBars({ count: 10, endTime, stepSeconds: step, price: 106 });
+    const fallback = await fetchTimeframeWithFallback('USDJPY', 'h1', 730, {
+      primarySource: 'twelvedata',
+      fetchPrimary: vi.fn().mockResolvedValue(staleIncoming),
+      fetchYahoo: vi.fn().mockResolvedValue(yahooBars),
+      readExisting: vi.fn().mockResolvedValue(existing),
+      nowMs: NOW,
+    });
+    expect(fallback.source).toBe('yahoo-fallback');
+  });
+
+  it('fetches h4 directly from Twelve Data when bootstrapping without existing h4 bars', async () => {
+    const h1Step = 3600;
+    const h4Step = 4 * 3600;
+    const endTime = Math.floor(NOW / 1000 / h4Step) * h4Step - h4Step;
+    const h1Incoming = makeBars({ count: 2000, endTime, stepSeconds: h1Step });
+    const h4Direct = makeBars({ count: 2000, endTime, stepSeconds: h4Step });
+    const fetchPrimary = vi.fn(async (_pair, tf) => (tf === 'h4' ? h4Direct : h1Incoming));
+
+    const result = await fetchH1AndH4WithFallback('USDJPY', {
+      primarySource: 'twelvedata',
+      fetchPrimary,
+      fetchYahoo: vi.fn(),
+      readExisting: vi.fn().mockResolvedValue(null),
+      nowMs: NOW,
+    });
+
+    expect(fetchPrimary).toHaveBeenCalledWith('USDJPY', 'h1', 730);
+    expect(fetchPrimary).toHaveBeenCalledWith('USDJPY', 'h4', 730);
+    expect(result.h1.source).toBe('twelvedata');
+    expect(result.h4.source).toBe('twelvedata');
+    expect(result.h4.bars).toHaveLength(2000);
   });
 });

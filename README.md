@@ -21,16 +21,16 @@ npm run build      # 本番ビルド (dist/)
 ## データ更新
 
 ```bash
-npm run fetch:data           # Dukascopyから6ペア×h1/h4/d1 (各2000本) を取得し public/data/ に保存
-npm run diagnose:dukascopy   # Dukascopy一次ソースのm15/h1/d1を、保存・Yahooフォールバックなしで診断
+TWELVEDATA_API_KEY=your_key npm run fetch:data  # Twelve Dataから6ペア×m15/m30/h1/h4/d1を取得し public/data/ に保存
+npm run fetch:data                              # TWELVEDATA_API_KEY未設定時はDukascopy→Yahooフォールバック
+npm run diagnose:dukascopy                      # Dukascopyのm15/h1/d1を、保存・Yahooフォールバックなしで診断
 npm run diagnose:dukascopy -- --pair=AUDJPY --tf=d1,h1  # ペア・時間足を指定して診断
 npm run diagnose:dukascopy -- --tf=m15,m30,h1,d1       # 分足を含めて診断
 ```
 
-データ取得は `dukascopy-node` 1.51.1 に固定しています。Node.js 20 以上が必要で、
-一次ソースが AWS WAF challenge を返す環境では Chrome/Chromium も必要です。
-通常の HTTP 403 は回避せず取得失敗として扱い、WAF トークンはディスクに保存しません。
-取得失敗時は既存の Yahoo フォールバックを使いますが、本数・鮮度チェックは維持します。
+一次データソースは `TWELVEDATA_API_KEY` を設定すると **Twelve Data**（無料枠 800 req/日・8 req/分、日次更新は 24 req/日）を自動ペーシング付きで使用します。GitHub Actions ではリポジトリの Secrets に `TWELVEDATA_API_KEY` を登録してください。
+`TWELVEDATA_API_KEY` 未設定時は従来の `dukascopy-node` 1.51.1 を使用します（Node.js 20 以上が必要、通常の HTTP 403 は回避せず取得失敗扱い）。
+一次ソース取得失敗時は既存の Yahoo フォールバックを使いますが、本数・鮮度チェックは維持します。
 M15/M30 も一次ソースの古い応答・時刻の後退を拒否し、コミット前に全5時間足を検査します。
 
 GitHub Actions (`.github/workflows/update-data.yml`) は毎日 06:17 JST の起動予定で、差分があればコミット→デプロイします。GitHub側の混雑などによる遅延・欠落があり、定刻の完了は保証されません。

@@ -38,7 +38,7 @@ export const buildAutonomyAudit = async ({ projectRoot = root, asOf = Date.now()
       const ageSeconds = closed.length ? (asOf - closed.at(-1).t - timeframeMs) / 1000 : null;
       const blockers = ['missing_independent_pipeline_replay', 'missing_generation_freeze_ledger',
         'missing_quote_spread_and_event_gate', 'legacy_individual_account_results_not_portfolio_evidence'];
-      if (data.source !== 'dukascopy') blockers.push('unverified_or_fallback_source');
+      if (data.source !== 'dukascopy' && data.source !== 'twelvedata') blockers.push('unverified_or_fallback_source');
       if (spanDays < AUTONOMY_POLICY.minimumHistoryDays) blockers.push('insufficient_research_history');
       if (ageSeconds === null || ageSeconds * 1000 > AUTONOMY_POLICY.maxFeedAgeMs) blockers.push('stale_feed_for_new_entries');
       if (!pair.endsWith('JPY')) blockers.push('legacy_currency_conversion_requires_causal_replay');

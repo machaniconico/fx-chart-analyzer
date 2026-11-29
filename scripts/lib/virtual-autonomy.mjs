@@ -164,7 +164,7 @@ export const classifyRegime = (bars, { asOf, timeframeMs, timeUnit, source,
   spreadPrice = null, eventBlocked = true, policy = AUTONOMY_POLICY }) => {
   const unavailable = (reason) => ({ regime: 'unknown', reason, asOf, timeUnit: AUTONOMY_TIME_UNIT, eligible: false });
   if (!unitMatches(timeUnit) || !validPolicy(policy)) return unavailable('time_unit_or_policy_mismatch');
-  if (source !== 'dukascopy') return unavailable('unverified_or_fallback_source');
+  if (source !== 'dukascopy' && source !== 'twelvedata') return unavailable('unverified_or_fallback_source');
   if (eventBlocked !== false) return unavailable('event_risk_or_missing_calendar');
   if (!finite(spreadPrice) || spreadPrice < 0) return unavailable('missing_spread');
   const closed = closedBarsAsOf(bars, asOf, timeframeMs, timeUnit);

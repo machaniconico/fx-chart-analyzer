@@ -291,12 +291,13 @@ export const evaluateSourceHealth = ({
     };
   }
 
+  const primaryLabel = Number(health?.sources?.twelvedata) > 0 ? 'Twelve Data' : 'Primary source';
   const lastPrimarySuccessAt = health.lastPrimarySuccessAt;
   const lastPrimarySuccessMs = lastPrimarySuccessAt == null ? NaN : Date.parse(lastPrimarySuccessAt);
   if (!Number.isFinite(lastPrimarySuccessMs)) {
     return {
       level: 'warn',
-      message: 'Last Dukascopy success is unknown; primary-source staleness cannot be determined yet.',
+      message: `Last ${primaryLabel.toLowerCase()} success is unknown; primary-source staleness cannot be determined yet.`,
     };
   }
 
@@ -305,7 +306,7 @@ export const evaluateSourceHealth = ({
     return {
       level: 'fail',
       message:
-        `Dukascopy last succeeded ${formatAgeHours(ageHours, staleLimitHours)}h ago, ` +
+        `${primaryLabel} last succeeded ${formatAgeHours(ageHours, staleLimitHours)}h ago, ` +
         `exceeding the ${staleLimitHours}h primary-source stale limit.`,
     };
   }
@@ -343,7 +344,7 @@ export const evaluateSourceHealth = ({
     return {
       level: 'fail',
       message:
-        `Dukascopy is stale for timeframes ${staleTimeframes.join(', ')}, ` +
+        `${primaryLabel} is stale for timeframes ${staleTimeframes.join(', ')}, ` +
         `exceeding the ${staleLimitHours}h primary-source stale limit.`,
     };
   }
@@ -352,13 +353,13 @@ export const evaluateSourceHealth = ({
     return {
       level: 'warn',
       message:
-        `Dukascopy returned no successful timeframes this run; ` +
+        `${primaryLabel} returned no successful timeframes this run; ` +
         `the last success was ${ageHours.toFixed(1)}h ago (limit ${staleLimitHours}h).`,
     };
   }
   return {
     level: 'ok',
-    message: `Primary-source health OK: Dukascopy last succeeded ${ageHours.toFixed(1)}h ago.`,
+    message: `Primary-source health OK: ${primaryLabel} last succeeded ${ageHours.toFixed(1)}h ago.`,
   };
 };
 
@@ -498,6 +499,7 @@ export const runFreshnessGate = async ({
   const failures = [];
 
   const { health, healthFileExists, healthReadError } = await readSourceHealthFn();
+  const twelvedataCount = Number(health?.sources?.twelvedata) || 0;
   const dukascopyCount = Number(health?.sources?.dukascopy) || 0;
   const yahooFallbackCount = Number(health?.sources?.['yahoo-fallback']) || 0;
   const lastPrimarySuccessMs = health?.lastPrimarySuccessAt == null
@@ -506,8 +508,13 @@ export const runFreshnessGate = async ({
   const lastPrimarySummary = Number.isFinite(lastPrimarySuccessMs)
     ? `${health.lastPrimarySuccessAt}, ${((nowMs - lastPrimarySuccessMs) / HOUR_MS).toFixed(1)}h ago`
     : 'unknown';
+  const breakdownParts = [
+    ...(twelvedataCount > 0 ? [`twelvedata=${twelvedataCount}`] : []),
+    `dukascopy=${dukascopyCount}`,
+    `yahoo-fallback=${yahooFallbackCount}`,
+  ];
   log(
-    `Source breakdown: dukascopy=${dukascopyCount}, yahoo-fallback=${yahooFallbackCount} ` +
+    `Source breakdown: ${breakdownParts.join(', ')} ` +
       `(last primary success ${lastPrimarySummary}).`,
   );
 
