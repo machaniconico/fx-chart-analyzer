@@ -392,19 +392,16 @@ describe('ObservationCandidateSection', () => {
     expect(tbody).not.toContain(escapeHtml(noDataBanner));
   });
 
-  it('merges multiple observation history days and renders the day count in the row', async () => {
+  it('uses confirmedDayCount from observation results without fetching observation-history.json', async () => {
     const results = JSON.parse(JSON.stringify(observationResults));
-    const history = JSON.parse(JSON.stringify(observationHistory));
     const candidateId = results.strategies[0].meta.id;
-    history.strategies[candidateId].days = {
-      '2026-08-17': {},
-      '2026-08-18': {},
-      '2026-08-19': {},
-    };
-    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) => new Response(
-      JSON.stringify(String(input).includes('observation-history') ? history : results),
-      { status: 200, headers: { 'content-type': 'application/json' } },
-    ));
+    results.strategies[0].forward.confirmedDayCount = 3;
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(results), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
     vi.stubGlobal('fetch', fetchMock);
 
     try {
@@ -413,6 +410,11 @@ describe('ObservationCandidateSection', () => {
       const markup = renderObservationSection(state);
       const tbody = markup.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? '';
 
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/data/forward/observation-results.json',
+        { cache: 'no-cache' },
+      );
       expect(candidate?.historyDayCount).toBe(3);
       expect(tbody).toContain('<td>3日</td>');
     } finally {
@@ -457,10 +459,6 @@ describe('ObservationCandidateSection', () => {
       });
       expect(fetchMock).toHaveBeenCalledWith(
         '/data/forward/observation-results.json',
-        { cache: 'no-cache' },
-      );
-      expect(fetchMock).toHaveBeenCalledWith(
-        '/data/forward/observation-history.json',
         { cache: 'no-cache' },
       );
       expect(markup).toContain(escapeHtml('採用EAの表示は継続しています。'));

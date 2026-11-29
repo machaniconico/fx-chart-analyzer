@@ -160,19 +160,6 @@ const isObservationResultsFile = (
     && payload.strategies.every(isObservationStrategy);
 };
 
-const isObservationHistoryFile = (value: unknown): value is ObservationHistoryFile => {
-  const payload = asRecord(value);
-  const strategies = asRecord(payload?.strategies);
-  return payload !== undefined
-    && typeof payload.schemaVersion === 'number'
-    && strategies !== undefined
-    && Object.values(strategies).every((entry) => {
-      const record = asRecord(entry);
-      return record !== undefined
-        && (record.days === undefined || asRecord(record.days) !== undefined);
-    });
-};
-
 const observationTypeLabel = (strategy: ForwardStrategyResultWithHistory): string => {
   const namePrefix = `${strategy.meta.pair} ${strategy.meta.timeframe} `;
   if (!strategy.meta.name.startsWith(namePrefix)) {
@@ -195,10 +182,12 @@ const observationExitPips = (
 
 const normalizeObservationCandidates = (
   results: ForwardResultsFileWithHistory,
-  history: ObservationHistoryFile | undefined,
+  history?: ObservationHistoryFile,
 ): ObservationCandidate[] => results.strategies.map((strategy) => {
   const historyEntry = history?.strategies[strategy.meta.id];
   const historyDays = asRecord(historyEntry?.days);
+  const hasConfirmedCoverage = strategy.forward.source === 'confirmed-history'
+    && typeof strategy.forward.confirmedDayCount === 'number';
   const resultDayCount = typeof strategy.forward.confirmedDayCount === 'number'
     ? strategy.forward.confirmedDayCount
     : 0;
@@ -208,7 +197,7 @@ const normalizeObservationCandidates = (
     stopLossPips: observationExitPips(strategy, 'stopLossPips'),
     takeProfitPips: observationExitPips(strategy, 'takeProfitPips'),
     historyDayCount: historyDays ? Object.keys(historyDays).length : resultDayCount,
-    historyAvailable: history !== undefined,
+    historyAvailable: history !== undefined || hasConfirmedCoverage,
   };
 });
 
@@ -221,32 +210,29 @@ const fetchObservationJson = async (path: string): Promise<unknown> => {
 };
 
 export const loadObservationData = async (): Promise<ObservationPanelState> => {
-  const [resultsOutcome, historyOutcome] = await Promise.allSettled([
-    fetchObservationJson('/data/forward/observation-results.json'),
-    fetchObservationJson('/data/forward/observation-history.json'),
-  ]);
+  try {
+    const payload = await fetchObservationJson('/data/forward/observation-results.json');
+    if (!isObservationResultsFile(payload)) {
+      return {
+        status: 'unavailable',
+        candidates: [],
+        historyAvailable: false,
+      };
+    }
 
-  if (
-    resultsOutcome.status !== 'fulfilled'
-    || !isObservationResultsFile(resultsOutcome.value)
-  ) {
+    const candidates = normalizeObservationCandidates(payload);
+    return {
+      status: 'ready',
+      candidates,
+      historyAvailable: candidates.length === 0 || candidates.every((candidate) => candidate.historyAvailable),
+    };
+  } catch {
     return {
       status: 'unavailable',
       candidates: [],
       historyAvailable: false,
     };
   }
-
-  const history = historyOutcome.status === 'fulfilled'
-    && isObservationHistoryFile(historyOutcome.value)
-    ? historyOutcome.value
-    : undefined;
-
-  return {
-    status: 'ready',
-    candidates: normalizeObservationCandidates(resultsOutcome.value, history),
-    historyAvailable: history !== undefined,
-  };
 };
 
 const operationStatusLabels: Record<
