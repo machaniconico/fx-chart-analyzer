@@ -90,8 +90,7 @@ const normalizeBar = (row) => ({
 
 const defaultSleep = (ms) =>
   new Promise((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    timer.unref?.();
+    setTimeout(resolve, ms);
   });
 
 export const formatTwelveDataSymbol = (pair) => {
