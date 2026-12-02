@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-01T09:59:53.943Z",
+  "generatedAt": "2026-12-02T16:51:45.263Z",
   "meta": {
     "source": "scanner walk-forward simulation",
-    "dataStart": "2025-09-05T08:00:00.000Z",
-    "dataEnd": "2026-12-01T09:00:00.000Z",
+    "dataStart": "2025-09-08T12:00:00.000Z",
+    "dataEnd": "2026-12-02T16:00:00.000Z",
     "sampleStepDays": 1,
     "sampled": false,
     "adaptiveStatsMode": "rolling-from-cutoff",
@@ -26,9 +26,9 @@
     "initialBalanceYen": 1000000,
     "riskPercent": 1,
     "simulationWindowMonths": 12,
-    "evaluatedDecisionPoints": 2930,
-    "recommendationsFound": 41,
-    "judgedRecommendations": 41,
+    "evaluatedDecisionPoints": 2922,
+    "recommendationsFound": 43,
+    "judgedRecommendations": 43,
     "skippedNoFutureBars": 0,
     "skippedIncompleteOutcome": 0,
     "skippedUnfilledPullbacks": 0
@@ -110,17 +110,17 @@
         }
       },
       "swing": {
-        "recommendations": 5,
+        "recommendations": 6,
         "wins": 2,
-        "losses": 3,
+        "losses": 4,
         "draws": 0,
-        "winRate": 0.4,
-        "averageRealizedR": -0.0929,
+        "winRate": 0.3333,
+        "averageRealizedR": -0.2441,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 4.78,
-          "winRate": 0.3954,
-          "averageRealizedR": -0.1039
+          "decayedSampleCount": 5.67,
+          "winRate": 0.3333,
+          "averageRealizedR": -0.2448
         }
       }
     },
@@ -140,17 +140,17 @@
         }
       },
       "swing": {
-        "recommendations": 5,
+        "recommendations": 6,
         "wins": 2,
-        "losses": 3,
+        "losses": 4,
         "draws": 0,
-        "winRate": 0.4,
-        "averageRealizedR": 0.0242,
+        "winRate": 0.3333,
+        "averageRealizedR": -0.1465,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 4.78,
-          "winRate": 0.4045,
-          "averageRealizedR": 0.0338
+          "decayedSampleCount": 5.67,
+          "winRate": 0.3409,
+          "averageRealizedR": -0.1287
         }
       }
     },
@@ -276,31 +276,31 @@
         }
       },
       "medium": {
-        "recommendations": 22,
+        "recommendations": 23,
         "wins": 6,
-        "losses": 16,
+        "losses": 17,
         "draws": 0,
-        "winRate": 0.2727,
-        "averageRealizedR": -0.3558,
+        "winRate": 0.2609,
+        "averageRealizedR": -0.3838,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 17.45,
-          "winRate": 0.2794,
-          "averageRealizedR": -0.3454
+          "decayedSampleCount": 18.05,
+          "winRate": 0.2692,
+          "averageRealizedR": -0.3697
         }
       },
       "low": {
-        "recommendations": 6,
+        "recommendations": 7,
         "wins": 5,
-        "losses": 1,
+        "losses": 2,
         "draws": 0,
-        "winRate": 0.8333,
-        "averageRealizedR": 0.9153,
+        "winRate": 0.7143,
+        "averageRealizedR": 0.6417,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 5.67,
-          "winRate": 0.8428,
-          "averageRealizedR": 0.941
+          "decayedSampleCount": 6.54,
+          "winRate": 0.7306,
+          "averageRealizedR": 0.6826
         }
       }
     }
