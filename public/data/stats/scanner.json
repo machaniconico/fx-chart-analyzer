@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T10:42:31.375Z",
+  "generatedAt": "2026-12-05T02:58:17.626Z",
   "meta": {
     "source": "scanner walk-forward simulation",
-    "dataStart": "2025-09-10T04:00:00.000Z",
-    "dataEnd": "2026-12-04T10:00:00.000Z",
+    "dataStart": "2025-09-10T20:00:00.000Z",
+    "dataEnd": "2026-12-05T02:00:00.000Z",
     "sampleStepDays": 1,
     "sampled": false,
     "adaptiveStatsMode": "rolling-from-cutoff",
@@ -26,10 +26,10 @@
     "initialBalanceYen": 1000000,
     "riskPercent": 1,
     "simulationWindowMonths": 12,
-    "evaluatedDecisionPoints": 2922,
-    "recommendationsFound": 43,
+    "evaluatedDecisionPoints": 2928,
+    "recommendationsFound": 44,
     "judgedRecommendations": 43,
-    "skippedNoFutureBars": 0,
+    "skippedNoFutureBars": 1,
     "skippedIncompleteOutcome": 0,
     "skippedUnfilledPullbacks": 0
   },
@@ -50,17 +50,17 @@
         }
       },
       "swing": {
-        "recommendations": 3,
+        "recommendations": 2,
         "wins": 1,
-        "losses": 2,
+        "losses": 1,
         "draws": 0,
-        "winRate": 0.3333,
-        "averageRealizedR": -0.2848,
+        "winRate": 0.5,
+        "averageRealizedR": 0.0728,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 2.93,
-          "winRate": 0.3411,
-          "averageRealizedR": -0.2682
+          "decayedSampleCount": 1.98,
+          "winRate": 0.5058,
+          "averageRealizedR": 0.0852
         }
       }
     },
@@ -80,17 +80,17 @@
         }
       },
       "swing": {
-        "recommendations": 5,
+        "recommendations": 6,
         "wins": 3,
-        "losses": 2,
+        "losses": 3,
         "draws": 0,
-        "winRate": 0.6,
-        "averageRealizedR": 0.4338,
+        "winRate": 0.5,
+        "averageRealizedR": 0.1948,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 4.78,
-          "winRate": 0.6138,
-          "averageRealizedR": 0.4683
+          "decayedSampleCount": 5.67,
+          "winRate": 0.5173,
+          "averageRealizedR": 0.2375
         }
       }
     },
