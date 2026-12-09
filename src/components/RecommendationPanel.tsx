@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { formatPrice, lastBar, loadAdaptiveStats, loadBars, loadScannerStats, type AdaptiveStatsFile } from '../lib/chart-data';
+import { RecommendationChart, recommendationChartBarLimit } from './RecommendationChart';
 import {
   recommendationStyles,
   scannerMinimumSampleSize,
@@ -14,8 +15,10 @@ import {
   anyFallbackSource,
   evaluateFreshness,
   stalenessWarningMessage,
+  type Bar,
   type DataFile,
   type Pair,
+  type Timeframe,
 } from '../types';
 
 interface PairScannerData {
@@ -70,6 +73,25 @@ const formatJstUpdatedAt = (value: string | null | undefined): string => {
   const part = (type: Intl.DateTimeFormatPartTypes): string =>
     parts.find((item) => item.type === type)?.value ?? '';
   return `${part('month')}/${part('day')} ${part('hour')}:${part('minute')}(JST)`;
+};
+
+const emptyBars: Bar[] = [];
+
+/** 部門の実行足に対応する読み込み済みバーを返す(新規取得はしない)。 */
+const executionBarsFor = (item: PairScannerData | undefined, timeframe: Timeframe): Bar[] => {
+  if (!item) {
+    return emptyBars;
+  }
+  switch (timeframe) {
+    case 'm30':
+      return item.m30.bars;
+    case 'h4':
+      return item.h4.bars;
+    case 'd1':
+      return item.d1.bars;
+    default:
+      return emptyBars;
+  }
 };
 
 const loadPairScannerData = async (pair: Pair): Promise<PairScannerData> => {
@@ -175,12 +197,20 @@ const formatMonth = (month: string): string => {
 function RecommendationCard({
   recommendation,
   usesFallbackSource,
+  chartTimeframe,
+  chartBars,
 }: {
   recommendation: PairRecommendation;
   usesFallbackSource: boolean;
+  chartTimeframe: Timeframe;
+  chartBars: Bar[];
 }) {
+  const [chartOpen, setChartOpen] = useState(false);
+  const chartId = useId();
   const directionClass = recommendation.direction === '買い' ? 'recommendation-buy' : 'recommendation-sell';
   const expectationClass = `recommendation-expectation-${recommendation.expectation.tier}`;
+  const timeframeLabel = chartTimeframe.toUpperCase();
+  const hasChartBars = chartBars.length > 0;
 
   return (
     <article className="recommendation-card">
@@ -248,6 +278,43 @@ function RecommendationCard({
           <li key={reason}>{reason}</li>
         ))}
       </ul>
+
+      <div className="recommendation-chart-accordion">
+        <button
+          type="button"
+          className="recommendation-chart-toggle"
+          aria-expanded={chartOpen}
+          aria-controls={chartId}
+          disabled={!hasChartBars}
+          onClick={() => setChartOpen((open) => !open)}
+        >
+          <span>
+            {!hasChartBars
+              ? `チャートデータなし(${timeframeLabel})`
+              : chartOpen
+                ? `チャートを閉じる(${timeframeLabel})`
+                : `チャートを表示(${timeframeLabel})`}
+          </span>
+          <span className="recommendation-chart-toggle-icon" aria-hidden="true">
+            {chartOpen ? '▲' : '▼'}
+          </span>
+        </button>
+        {chartOpen && hasChartBars ? (
+          <div id={chartId} className="recommendation-chart-panel">
+            <RecommendationChart
+              pair={recommendation.pair}
+              timeframe={chartTimeframe}
+              bars={chartBars}
+              entryPrice={recommendation.entry.price}
+              slPrice={recommendation.slPrice}
+              tpPrice={recommendation.tpPrice}
+            />
+            <p className="recommendation-chart-caption">
+              {recommendation.pair} / {timeframeLabel} 直近{Math.min(chartBars.length, recommendationChartBarLimit)}本・Entry/SL/TP を水平線で表示
+            </p>
+          </div>
+        ) : null}
+      </div>
 
       <p className="recommendation-mini-disclaimer">
         投資助言ではありません。当日時点のデータ分析として確認してください。
@@ -387,8 +454,15 @@ function ScannerSimulationSection({ scannerStats }: { scannerStats: ScannerStats
   );
 }
 
-function RecommendationSection({ section }: { section: RecommendationSectionData }) {
+function RecommendationSection({
+  section,
+  pairDataMap,
+}: {
+  section: RecommendationSectionData;
+  pairDataMap: ReadonlyMap<Pair, PairScannerData>;
+}) {
   const styleDefinition = recommendationStyles[section.style];
+  const executionTimeframe = styleDefinition.executionTimeframe;
   const allCandidatesAreLow =
     section.recommendations.length > 0 &&
     section.recommendations.every((recommendation) => recommendation.expectation.tier === 'low');
@@ -417,6 +491,8 @@ function RecommendationSection({ section }: { section: RecommendationSectionData
               key={`${recommendation.style}-${recommendation.pair}-${recommendation.direction}`}
               recommendation={recommendation}
               usesFallbackSource={section.fallbackPairs.has(recommendation.pair)}
+              chartTimeframe={executionTimeframe}
+              chartBars={executionBarsFor(pairDataMap.get(recommendation.pair), executionTimeframe)}
             />
           ))}
         </div>
@@ -485,6 +561,11 @@ export function RecommendationPanel({ now }: { now?: number } = {}) {
     [scannerData, scannerStats],
   );
 
+  const pairDataMap = useMemo(
+    () => new Map<Pair, PairScannerData>((scannerData ?? []).map((item) => [item.pair, item])),
+    [scannerData],
+  );
+
   const latestBarTimeSec = useMemo(() => {
     if (!scannerData) {
       return null;
@@ -531,7 +612,9 @@ export function RecommendationPanel({ now }: { now?: number } = {}) {
       ) : null}
       {!loading && !error && sectionOrder.map((style) => {
         const section = sections.find((item) => item.style === style);
-        return section ? <RecommendationSection key={style} section={section} /> : null;
+        return section ? (
+          <RecommendationSection key={style} section={section} pairDataMap={pairDataMap} />
+        ) : null;
       })}
       {!loading && !error ? <ScannerSimulationSection scannerStats={scannerStats} /> : null}
     </div>
