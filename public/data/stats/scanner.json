@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-11T10:58:11.413Z",
+  "generatedAt": "2026-12-12T11:07:37.036Z",
   "meta": {
     "source": "scanner walk-forward simulation",
-    "dataStart": "2025-09-19T00:00:00.000Z",
-    "dataEnd": "2026-12-11T10:00:00.000Z",
+    "dataStart": "2025-09-21T20:00:00.000Z",
+    "dataEnd": "2026-12-12T10:30:00.000Z",
     "sampleStepDays": 1,
     "sampled": false,
     "adaptiveStatsMode": "rolling-from-cutoff",
@@ -27,8 +27,8 @@
     "riskPercent": 1,
     "simulationWindowMonths": 12,
     "evaluatedDecisionPoints": 2904,
-    "recommendationsFound": 43,
-    "judgedRecommendations": 43,
+    "recommendationsFound": 42,
+    "judgedRecommendations": 42,
     "skippedNoFutureBars": 0,
     "skippedIncompleteOutcome": 0,
     "skippedUnfilledPullbacks": 0
@@ -96,17 +96,17 @@
     },
     "GBPJPY": {
       "daytrade": {
-        "recommendations": 2,
-        "wins": 1,
+        "recommendations": 1,
+        "wins": 0,
         "losses": 1,
         "draws": 0,
-        "winRate": 0.5,
-        "averageRealizedR": -0.0757,
+        "winRate": 0,
+        "averageRealizedR": -1,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 1.98,
-          "winRate": 0.4942,
-          "averageRealizedR": -0.0864
+          "decayedSampleCount": 1,
+          "winRate": 0,
+          "averageRealizedR": -1
         }
       },
       "swing": {
@@ -232,17 +232,17 @@
         }
       },
       "medium": {
-        "recommendations": 7,
-        "wins": 3,
+        "recommendations": 6,
+        "wins": 2,
         "losses": 4,
         "draws": 0,
-        "winRate": 0.4286,
-        "averageRealizedR": -0.0036,
+        "winRate": 0.3333,
+        "averageRealizedR": -0.1456,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 6.54,
-          "winRate": 0.4089,
-          "averageRealizedR": -0.0476
+          "decayedSampleCount": 5.67,
+          "winRate": 0.3181,
+          "averageRealizedR": -0.1852
         }
       },
       "low": {
@@ -377,65 +377,65 @@
         },
         {
           "month": "2026-08",
-          "pnlYen": 8042,
-          "wins": 1,
+          "pnlYen": 0,
+          "wins": 0,
           "losses": 0,
           "draws": 0,
-          "tradeCount": 1,
-          "endBalanceYen": 955849
+          "tradeCount": 0,
+          "endBalanceYen": 947807
         },
         {
           "month": "2026-09",
-          "pnlYen": 33382,
+          "pnlYen": 33101,
           "wins": 3,
           "losses": 1,
           "draws": 0,
           "tradeCount": 4,
-          "endBalanceYen": 989231
+          "endBalanceYen": 980907
         },
         {
           "month": "2026-10",
-          "pnlYen": -38980,
+          "pnlYen": -38652,
           "wins": 0,
           "losses": 4,
           "draws": 0,
           "tradeCount": 4,
-          "endBalanceYen": 950251
+          "endBalanceYen": 942256
         },
         {
           "month": "2026-11",
-          "pnlYen": -9503,
+          "pnlYen": -9423,
           "wins": 0,
           "losses": 1,
           "draws": 0,
           "tradeCount": 1,
-          "endBalanceYen": 940749
+          "endBalanceYen": 932833
         },
         {
           "month": "2026-12",
-          "pnlYen": -27941,
+          "pnlYen": -27706,
           "wins": 0,
           "losses": 3,
           "draws": 0,
           "tradeCount": 3,
-          "endBalanceYen": 912807
+          "endBalanceYen": 905127
         }
       ],
       "summary": {
         "periodStartMonth": "2026-01",
         "periodEndMonth": "2026-12",
-        "plusMonthRate": 0.2727,
-        "activeMonths": 11,
+        "plusMonthRate": 0.2,
+        "activeMonths": 10,
         "bestMonth": {
           "month": "2026-09",
-          "pnlYen": 33382
+          "pnlYen": 33101
         },
         "worstMonth": {
           "month": "2026-10",
-          "pnlYen": -38980
+          "pnlYen": -38652
         },
-        "averageMonthlyPnlYen": -7927,
-        "totalPnlYen": -87194
+        "averageMonthlyPnlYen": -9487,
+        "totalPnlYen": -94874
       }
     },
     "highOnly": {
