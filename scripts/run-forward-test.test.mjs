@@ -186,6 +186,16 @@ const stateEntryObservationExpectations = [
   ['obs-alligatorstate-audjpy-h1-v1', 'alligatorState', 'AUDJPY', 'h1', 35, 60, null, 3, STATE_ENTRY_ALLIGATOR_REPORT_ID],
 ];
 
+// 補充Phase1(2026-12-12登録4件)。出典レポートは
+// tune-virtual-strategies-2026-12-12T10-32-18-742Z、証拠は evidence/ に固定。
+const REPLENISHMENT_PHASE1_REPORT_ID = 'tune-virtual-strategies-2026-12-12T10-32-18-742Z';
+const replenishmentPhase1Expectations = [
+  ['obs-alligatorstate-audjpy-h4-v1', 'alligatorState', 'AUDJPY', 'h4', 110, 220, null, 0, REPLENISHMENT_PHASE1_REPORT_ID],
+  ['obs-macross-eurjpy-h1-v1', 'maCross', 'EURJPY', 'h1', 32, 126, null, 0, REPLENISHMENT_PHASE1_REPORT_ID],
+  ['obs-donchianbreak-eurjpy-h1-v1', 'donchianBreak', 'EURJPY', 'h1', 32, 150, null, 0, REPLENISHMENT_PHASE1_REPORT_ID],
+  ['obs-keltnerbreak-eurusd-h1-v1', 'keltnerBreak', 'EURUSD', 'h1', 75, 105, null, 0, REPLENISHMENT_PHASE1_REPORT_ID],
+];
+
 const emptyBacktestResult = (bars) => ({
   pair: 'USDJPY',
   spreadPips: 0.9,
@@ -250,8 +260,12 @@ describe('forward test runner', () => {
     const activeStateEntryExpectations = stateEntryObservationExpectations.filter(
       ([id]) => !retiredObservationIds.has(id),
     );
+    const activeReplenishmentPhase1Expectations = replenishmentPhase1Expectations.filter(
+      ([id]) => !retiredObservationIds.has(id),
+    );
     const expectedObservationCount = activeExpectations.length
-      + activeStateEntryExpectations.length;
+      + activeStateEntryExpectations.length
+      + activeReplenishmentPhase1Expectations.length;
     expect(observations).toHaveLength(expectedObservationCount);
     expect(virtual).toHaveLength(await countAdoptedStrategyFiles());
     expect(new Set(observations.map((item) => item.meta.id)).size)
@@ -259,6 +273,7 @@ describe('forward test runner', () => {
     expect(new Set(observations.map((item) => item.meta.id))).toEqual(new Set([
       ...activeExpectations.map(observationExpectationId),
       ...activeStateEntryExpectations.map(([id]) => id),
+      ...activeReplenishmentPhase1Expectations.map(([id]) => id),
     ]));
     expect(observations.some((item) => retiredObservationIds.has(item.meta.id))).toBe(false);
 
