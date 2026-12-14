@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "id": "obs-alligatorstate-audjpy-h4-v1",
+    "name": "AUDJPY h4 Alligator整列状態順張り 観察候補",
+    "version": 1,
+    "pair": "AUDJPY",
+    "timeframe": "h4",
+    "registeredAt": 1797071713
+  },
+  "id": "obs-alligatorstate-audjpy-h4-v1",
+  "name": "AUDJPY h4 Alligator整列状態順張り 観察候補",
+  "description": "観察候補(未採用): AUDJPY h4 Alligator整列状態順張り。出典は ea-selection-log.md エントリ 2026-12-12 補充Phase1 と出典レポート tune-virtual-strategies-2026-12-12T10-32-18-742Z。新しい市場データでの選択行再現確認まで採用しない。",
+  "selectionEvidence": {
+    "adoptedAt": "2026-12-12",
+    "reportId": "tune-virtual-strategies-2026-12-12T10-32-18-742Z",
+    "reportLabel": "補充Phase1 210候補 deep-history/walk-forward h1/h4ラン",
+    "candidatePool": 280,
+    "inSampleRank": 9,
+    "optimization": {
+      "netProfitYen": 139391,
+      "profitFactor": 1.2739710680451275,
+      "tradeCount": 124
+    },
+    "validation": {
+      "netProfitYen": 55577,
+      "profitFactor": 1.346241784256923
+    },
+    "quarterlyStability": {
+      "positive": 3,
+      "total": 4
+    },
+    "reservations": [
+      "観察候補(未採用): 同一窓の選定根拠を新しい市場データで再確認する",
+      "A系統(生存系統の派生): alligator系の未登録ペア×足",
+      "参照窓は登録アンカー(2026-07-02)以前の737日であり、新しい市場データによる新証拠ではない。T0は2026-12-12でリセット"
+    ]
+  },
+  "direction": "long",
+  "entryDirections": [
+    "long",
+    "short"
+  ],
+  "entryConditions": [
+    {
+      "type": "alligatorState",
+      "jawPeriod": 13,
+      "teethPeriod": 8,
+      "lipsPeriod": 5,
+      "jawShift": 8,
+      "teethShift": 5,
+      "lipsShift": 3
+    }
+  ],
+  "exit": {
+    "stopLossPips": 110,
+    "takeProfitPips": 220,
+    "closeOnOppositeSignal": true,
+    "trailingStopPips": null
+  },
+  "sessionFilter": {
+    "enabled": false,
+    "start": "00:00",
+    "end": "23:59",
+    "serverUtcOffsetMinutes": 0
+  },
+  "newsFilter": {
+    "enabled": false,
+    "blockMinutes": 30
+  },
+  "lotSize": 0.1,
+  "moneyManagement": {
+    "initialBalanceYen": 1000000,
+    "lotSizingMode": "fixedRisk",
+    "fixedLot": 0.1,
+    "riskPercent": 1,
+    "maxLot": 100
+  },
+  "magicNumber": 1783200591
+}

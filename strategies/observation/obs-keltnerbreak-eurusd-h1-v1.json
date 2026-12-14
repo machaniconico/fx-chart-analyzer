@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "id": "obs-keltnerbreak-eurusd-h1-v1",
+    "name": "EURUSD h1 ケルトナーブレイク順張り 観察候補",
+    "version": 1,
+    "pair": "EURUSD",
+    "timeframe": "h1",
+    "registeredAt": 1797071713
+  },
+  "id": "obs-keltnerbreak-eurusd-h1-v1",
+  "name": "EURUSD h1 ケルトナーブレイク順張り 観察候補",
+  "description": "観察候補(未採用): EURUSD h1 ケルトナーブレイク順張り。出典は ea-selection-log.md エントリ 2026-12-12 補充Phase1 と出典レポート tune-virtual-strategies-2026-12-12T10-32-18-742Z。新しい市場データでの選択行再現確認まで採用しない。",
+  "selectionEvidence": {
+    "adoptedAt": "2026-12-12",
+    "reportId": "tune-virtual-strategies-2026-12-12T10-32-18-742Z",
+    "reportLabel": "補充Phase1 210候補 deep-history/walk-forward h1/h4ラン",
+    "candidatePool": 72,
+    "inSampleRank": 7,
+    "optimization": {
+      "netProfitYen": 89345,
+      "profitFactor": 1.1516671589547196,
+      "tradeCount": 104
+    },
+    "validation": {
+      "netProfitYen": 47691,
+      "profitFactor": 1.2772023435865243
+    },
+    "quarterlyStability": {
+      "positive": 3,
+      "total": 4
+    },
+    "reservations": [
+      "観察候補(未採用): 同一窓の選定根拠を新しい市場データで再確認する",
+      "C系統(未探索領域): 現行登録に無い型",
+      "参照窓は登録アンカー(2026-07-02)以前の737日であり、新しい市場データによる新証拠ではない。T0は2026-12-12でリセット"
+    ]
+  },
+  "direction": "long",
+  "entryDirections": [
+    "long",
+    "short"
+  ],
+  "entryConditions": [
+    {
+      "type": "keltnerBreak",
+      "emaPeriod": 20,
+      "atrPeriod": 10,
+      "multiplier": 2
+    }
+  ],
+  "exit": {
+    "stopLossPips": 75,
+    "takeProfitPips": 105,
+    "closeOnOppositeSignal": false,
+    "trailingStopPips": null
+  },
+  "sessionFilter": {
+    "enabled": false,
+    "start": "00:00",
+    "end": "23:59",
+    "serverUtcOffsetMinutes": 0
+  },
+  "newsFilter": {
+    "enabled": false,
+    "blockMinutes": 30
+  },
+  "lotSize": 0.1,
+  "moneyManagement": {
+    "initialBalanceYen": 1000000,
+    "lotSizingMode": "fixedRisk",
+    "fixedLot": 0.1,
+    "riskPercent": 1,
+    "maxLot": 100
+  },
+  "magicNumber": 1783100170
+}
