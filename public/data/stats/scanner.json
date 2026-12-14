@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-13T09:09:45.008Z",
+  "generatedAt": "2026-12-14T09:34:39.426Z",
   "meta": {
     "source": "scanner walk-forward simulation",
-    "dataStart": "2025-09-22T20:00:00.000Z",
-    "dataEnd": "2026-12-13T08:30:00.000Z",
+    "dataStart": "2025-09-23T20:00:00.000Z",
+    "dataEnd": "2026-12-14T09:00:00.000Z",
     "sampleStepDays": 1,
     "sampled": false,
     "adaptiveStatsMode": "rolling-from-cutoff",
@@ -26,10 +26,10 @@
     "initialBalanceYen": 1000000,
     "riskPercent": 1,
     "simulationWindowMonths": 12,
-    "evaluatedDecisionPoints": 2910,
-    "recommendationsFound": 42,
-    "judgedRecommendations": 42,
-    "skippedNoFutureBars": 0,
+    "evaluatedDecisionPoints": 2906,
+    "recommendationsFound": 40,
+    "judgedRecommendations": 39,
+    "skippedNoFutureBars": 1,
     "skippedIncompleteOutcome": 0,
     "skippedUnfilledPullbacks": 0
   },
@@ -110,17 +110,17 @@
         }
       },
       "swing": {
-        "recommendations": 6,
-        "wins": 2,
+        "recommendations": 5,
+        "wins": 1,
         "losses": 4,
         "draws": 0,
-        "winRate": 0.3333,
-        "averageRealizedR": -0.2441,
+        "winRate": 0.2,
+        "averageRealizedR": -0.5372,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 5.67,
-          "winRate": 0.3333,
-          "averageRealizedR": -0.2448
+          "decayedSampleCount": 4.78,
+          "winRate": 0.1953,
+          "averageRealizedR": -0.548
         }
       }
     },
@@ -140,17 +140,17 @@
         }
       },
       "swing": {
-        "recommendations": 5,
+        "recommendations": 4,
         "wins": 2,
-        "losses": 3,
+        "losses": 2,
         "draws": 0,
-        "winRate": 0.4,
-        "averageRealizedR": 0.0242,
+        "winRate": 0.5,
+        "averageRealizedR": 0.2803,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 4.78,
-          "winRate": 0.4045,
-          "averageRealizedR": 0.0338
+          "decayedSampleCount": 3.87,
+          "winRate": 0.4999,
+          "averageRealizedR": 0.2776
         }
       }
     },
@@ -170,15 +170,15 @@
         }
       },
       "swing": {
-        "recommendations": 6,
+        "recommendations": 5,
         "wins": 0,
-        "losses": 6,
+        "losses": 5,
         "draws": 0,
         "winRate": 0,
         "averageRealizedR": -1,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 5.67,
+          "decayedSampleCount": 4.78,
           "winRate": 0,
           "averageRealizedR": -1
         }
@@ -262,45 +262,45 @@
     },
     "swing": {
       "high": {
-        "recommendations": 0,
-        "wins": 0,
+        "recommendations": 1,
+        "wins": 1,
         "losses": 0,
         "draws": 0,
-        "winRate": null,
-        "averageRealizedR": null,
+        "winRate": 1,
+        "averageRealizedR": 1.1626,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 0,
-          "winRate": null,
-          "averageRealizedR": null
+          "decayedSampleCount": 1,
+          "winRate": 1,
+          "averageRealizedR": 1.1626
         }
       },
       "medium": {
-        "recommendations": 25,
-        "wins": 6,
-        "losses": 19,
+        "recommendations": 23,
+        "wins": 5,
+        "losses": 18,
         "draws": 0,
-        "winRate": 0.24,
-        "averageRealizedR": -0.4331,
+        "winRate": 0.2174,
+        "averageRealizedR": -0.4778,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 19.21,
-          "winRate": 0.236,
-          "averageRealizedR": -0.4475
+          "decayedSampleCount": 18.05,
+          "winRate": 0.2163,
+          "averageRealizedR": -0.4867
         }
       },
       "low": {
-        "recommendations": 6,
-        "wins": 5,
-        "losses": 1,
+        "recommendations": 4,
+        "wins": 4,
+        "losses": 0,
         "draws": 0,
-        "winRate": 0.8333,
-        "averageRealizedR": 0.9153,
+        "winRate": 1,
+        "averageRealizedR": 1.3177,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 5.67,
-          "winRate": 0.8428,
-          "averageRealizedR": 0.941
+          "decayedSampleCount": 3.87,
+          "winRate": 1,
+          "averageRealizedR": 1.3223
         }
       }
     }
