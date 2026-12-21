@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T23:55:23.414Z",
+  "generatedAt": "2026-12-21T00:26:41.635Z",
   "meta": {
     "source": "scanner walk-forward simulation",
-    "dataStart": "2025-10-01T04:00:00.000Z",
-    "dataEnd": "2026-12-19T23:00:00.000Z",
+    "dataStart": "2025-10-02T08:00:00.000Z",
+    "dataEnd": "2026-12-20T23:30:00.000Z",
     "sampleStepDays": 1,
     "sampled": false,
     "adaptiveStatsMode": "rolling-from-cutoff",
@@ -27,11 +27,11 @@
     "riskPercent": 1,
     "simulationWindowMonths": 12,
     "evaluatedDecisionPoints": 2886,
-    "recommendationsFound": 39,
-    "judgedRecommendations": 38,
+    "recommendationsFound": 41,
+    "judgedRecommendations": 39,
     "skippedNoFutureBars": 0,
     "skippedIncompleteOutcome": 1,
-    "skippedUnfilledPullbacks": 0
+    "skippedUnfilledPullbacks": 1
   },
   "pairStyle": {
     "USDJPY": {
@@ -110,17 +110,17 @@
         }
       },
       "swing": {
-        "recommendations": 5,
-        "wins": 1,
+        "recommendations": 6,
+        "wins": 2,
         "losses": 4,
         "draws": 0,
-        "winRate": 0.2,
-        "averageRealizedR": -0.5372,
+        "winRate": 0.3333,
+        "averageRealizedR": -0.2441,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 4.78,
-          "winRate": 0.1953,
-          "averageRealizedR": -0.548
+          "decayedSampleCount": 5.67,
+          "winRate": 0.3333,
+          "averageRealizedR": -0.2448
         }
       }
     },
@@ -290,17 +290,17 @@
         }
       },
       "low": {
-        "recommendations": 4,
-        "wins": 4,
+        "recommendations": 5,
+        "wins": 5,
         "losses": 0,
         "draws": 0,
         "winRate": 1,
-        "averageRealizedR": 1.3177,
+        "averageRealizedR": 1.2984,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 3.87,
+          "decayedSampleCount": 4.78,
           "winRate": 1,
-          "averageRealizedR": 1.3223
+          "averageRealizedR": 1.303
         }
       }
     }
