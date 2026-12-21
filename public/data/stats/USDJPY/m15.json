@@ -1,9 +1,9 @@
 {
   "pair": "USDJPY",
   "tf": "m15",
-  "sourceUpdatedAt": "2026-12-19T23:52:14.573Z",
+  "sourceUpdatedAt": "2026-12-21T00:23:29.575Z",
   "version": 1,
-  "generatedAt": "2026-12-19T23:55:22.832Z",
+  "generatedAt": "2026-12-21T00:26:41.109Z",
   "sampleCount": 3919,
   "horizons": [
     1,
@@ -17,28 +17,28 @@
         "horizon": 1,
         "models": {
           "signal": {
-            "hits": 1871,
+            "hits": 1869,
             "total": 3919,
-            "accuracy": 0.4774177085991324,
-            "decayedHits": 67.91344729815583,
+            "accuracy": 0.47690737433018626,
+            "decayedHits": 64.61104532423465,
             "decayedTotal": 144.770081710854,
-            "ewmaAccuracy": 0.46911244709937944
+            "ewmaAccuracy": 0.44630109039574095
           },
           "drift": {
-            "hits": 1909,
+            "hits": 1896,
             "total": 3919,
-            "accuracy": 0.4871140597091095,
-            "decayedHits": 69.89256389546327,
+            "accuracy": 0.4837968869609594,
+            "decayedHits": 62.95061217913497,
             "decayedTotal": 144.770081710854,
-            "ewmaAccuracy": 0.4827832040259403
+            "ewmaAccuracy": 0.43483164086944986
           },
           "regime": {
-            "hits": 2021,
+            "hits": 2033,
             "total": 3919,
-            "accuracy": 0.5156927787700945,
-            "decayedHits": 83.66236712344721,
+            "accuracy": 0.5187547843837713,
+            "decayedHits": 82.41484452211138,
             "decayedTotal": 144.770081710854,
-            "ewmaAccuracy": 0.5778981826545084
+            "ewmaAccuracy": 0.5692809145933666
           }
         }
       },
@@ -46,28 +46,28 @@
         "horizon": 5,
         "models": {
           "signal": {
-            "hits": 1851,
-            "total": 3915,
-            "accuracy": 0.4727969348659004,
-            "decayedHits": 66.27357219697211,
-            "decayedTotal": 144.7700817108475,
-            "ewmaAccuracy": 0.45778500235526415
-          },
-          "drift": {
             "hits": 1825,
             "total": 3915,
             "accuracy": 0.4661558109833972,
-            "decayedHits": 69.70499812982962,
+            "decayedHits": 55.961593138616834,
             "decayedTotal": 144.7700817108475,
-            "ewmaAccuracy": 0.4814875926439895
+            "ewmaAccuracy": 0.38655495995636835
+          },
+          "drift": {
+            "hits": 1787,
+            "total": 3915,
+            "accuracy": 0.45644955300127715,
+            "decayedHits": 52.15358041633379,
+            "decayedTotal": 144.7700817108475,
+            "ewmaAccuracy": 0.3602510947013299
           },
           "regime": {
-            "hits": 2008,
+            "hits": 2014,
             "total": 3915,
-            "accuracy": 0.5128991060025543,
-            "decayedHits": 75.24321747846368,
+            "accuracy": 0.5144316730523627,
+            "decayedHits": 77.37876990395563,
             "decayedTotal": 144.7700817108475,
-            "ewmaAccuracy": 0.5197428680654379
+            "ewmaAccuracy": 0.5344942061889967
           }
         }
       },
@@ -75,28 +75,28 @@
         "horizon": 20,
         "models": {
           "signal": {
-            "hits": 1960,
+            "hits": 1926,
             "total": 3900,
-            "accuracy": 0.5025641025641026,
-            "decayedHits": 66.59506633826116,
+            "accuracy": 0.4938461538461538,
+            "decayedHits": 61.25874375074354,
             "decayedTotal": 144.7700817108215,
-            "ewmaAccuracy": 0.46000572460327077
+            "ewmaAccuracy": 0.4231450519804775
           },
           "drift": {
-            "hits": 1925,
+            "hits": 1909,
             "total": 3900,
-            "accuracy": 0.4935897435897436,
-            "decayedHits": 85.31825622128595,
+            "accuracy": 0.4894871794871795,
+            "decayedHits": 73.81111232333967,
             "decayedTotal": 144.7700817108215,
-            "ewmaAccuracy": 0.5893362441537425
+            "ewmaAccuracy": 0.5098505951718498
           },
           "regime": {
-            "hits": 2025,
+            "hits": 2024,
             "total": 3900,
-            "accuracy": 0.5192307692307693,
-            "decayedHits": 81.30835185232479,
+            "accuracy": 0.518974358974359,
+            "decayedHits": 78.1257853228057,
             "decayedTotal": 144.7700817108215,
-            "ewmaAccuracy": 0.5616378114280434
+            "ewmaAccuracy": 0.5396542186034134
           }
         }
       }
@@ -111,9 +111,9 @@
         "sampleCount": 3919,
         "fallback": false,
         "weights": {
-          "signal": 0.22357629368863885,
-          "drift": 0.23208548730269485,
-          "regime": 0.5443382190086663
+          "signal": 0.21433989837027675,
+          "drift": 0.16249765216168874,
+          "regime": 0.6231624494680346
         }
       },
       {
@@ -121,9 +121,9 @@
         "sampleCount": 3915,
         "fallback": false,
         "weights": {
-          "signal": 0.2830736619834283,
-          "drift": 0.3331051278650624,
-          "regime": 0.3838212101515093
+          "signal": 0.17851773359427092,
+          "drift": 0.11243308400595685,
+          "regime": 0.7090491823997722
         }
       },
       {
@@ -131,9 +131,9 @@
         "sampleCount": 3900,
         "fallback": false,
         "weights": {
-          "signal": 0.1310098981205026,
-          "drift": 0.5773063031159099,
-          "regime": 0.2916837987635876
+          "signal": 0.1595427395763307,
+          "drift": 0.4126499865002597,
+          "regime": 0.4278072739234096
         }
       }
     ]
@@ -163,88 +163,88 @@
               "lower": 0.1,
               "upper": 0.2,
               "midpoint": 0.15000000000000002,
-              "count": 1,
-              "positives": 1,
-              "averagePrediction": 0.18212759655247662,
-              "observedFrequency": 0.6666666666666666,
-              "calibratedProbability": 0.47222222222222215
+              "count": 2,
+              "positives": 2,
+              "averagePrediction": 0.1745703653105943,
+              "observedFrequency": 0.75,
+              "calibratedProbability": 0.44461901021209743
             },
             {
               "index": 2,
               "lower": 0.2,
               "upper": 0.3,
               "midpoint": 0.25,
-              "count": 7,
-              "positives": 3,
-              "averagePrediction": 0.2740378402585416,
-              "observedFrequency": 0.4444444444444444,
-              "calibratedProbability": 0.47222222222222215
+              "count": 10,
+              "positives": 4,
+              "averagePrediction": 0.251138494430865,
+              "observedFrequency": 0.4166666666666667,
+              "calibratedProbability": 0.44461901021209743
             },
             {
               "index": 3,
               "lower": 0.3,
               "upper": 0.4,
               "midpoint": 0.35,
-              "count": 45,
-              "positives": 22,
-              "averagePrediction": 0.37065463845082697,
-              "observedFrequency": 0.48936170212765956,
-              "calibratedProbability": 0.48936170212765956
+              "count": 55,
+              "positives": 24,
+              "averagePrediction": 0.36554029138253236,
+              "observedFrequency": 0.43859649122807015,
+              "calibratedProbability": 0.44461901021209743
             },
             {
               "index": 4,
               "lower": 0.4,
               "upper": 0.5,
               "midpoint": 0.45,
-              "count": 1659,
-              "positives": 825,
-              "averagePrediction": 0.47589404090981063,
-              "observedFrequency": 0.49729078868151716,
-              "calibratedProbability": 0.49729078868151716
+              "count": 1676,
+              "positives": 834,
+              "averagePrediction": 0.47681211651611854,
+              "observedFrequency": 0.49761620977353993,
+              "calibratedProbability": 0.49761620977353993
             },
             {
               "index": 5,
               "lower": 0.5,
               "upper": 0.6,
               "midpoint": 0.55,
-              "count": 2143,
-              "positives": 1082,
-              "averagePrediction": 0.5242169687752856,
-              "observedFrequency": 0.5048951048951049,
-              "calibratedProbability": 0.5048951048951049
+              "count": 2096,
+              "positives": 1063,
+              "averagePrediction": 0.5221639436478038,
+              "observedFrequency": 0.5071496663489037,
+              "calibratedProbability": 0.5071496663489037
             },
             {
               "index": 6,
               "lower": 0.6,
               "upper": 0.7,
               "midpoint": 0.6499999999999999,
-              "count": 59,
-              "positives": 32,
-              "averagePrediction": 0.6297013338725743,
-              "observedFrequency": 0.5409836065573771,
-              "calibratedProbability": 0.5322014051522249
+              "count": 67,
+              "positives": 36,
+              "averagePrediction": 0.6311816766287883,
+              "observedFrequency": 0.5362318840579711,
+              "calibratedProbability": 0.5362318840579711
             },
             {
               "index": 7,
               "lower": 0.7,
               "upper": 0.8,
               "midpoint": 0.75,
-              "count": 5,
-              "positives": 2,
-              "averagePrediction": 0.718506278995761,
-              "observedFrequency": 0.42857142857142855,
-              "calibratedProbability": 0.5322014051522249
+              "count": 12,
+              "positives": 8,
+              "averagePrediction": 0.721973514442498,
+              "observedFrequency": 0.6428571428571429,
+              "calibratedProbability": 0.6428571428571429
             },
             {
               "index": 8,
               "lower": 0.8,
               "upper": 0.9,
               "midpoint": 0.8500000000000001,
-              "count": 0,
-              "positives": 0,
-              "averagePrediction": 0.8500000000000001,
-              "observedFrequency": 0.8500000000000001,
-              "calibratedProbability": 0.8500000000000001
+              "count": 1,
+              "positives": 1,
+              "averagePrediction": 0.803954318740463,
+              "observedFrequency": 0.6666666666666666,
+              "calibratedProbability": 0.6666666666666666
             },
             {
               "index": 9,
@@ -283,88 +283,88 @@
               "lower": 0.1,
               "upper": 0.2,
               "midpoint": 0.15000000000000002,
-              "count": 1,
-              "positives": 1,
-              "averagePrediction": 0.17287223415786968,
-              "observedFrequency": 0.6666666666666666,
-              "calibratedProbability": 0.5201536491677338
+              "count": 28,
+              "positives": 14,
+              "averagePrediction": 0.17385467713437266,
+              "observedFrequency": 0.5,
+              "calibratedProbability": 0.45227038183694535
             },
             {
               "index": 2,
               "lower": 0.2,
               "upper": 0.3,
               "midpoint": 0.25,
-              "count": 8,
-              "positives": 5,
-              "averagePrediction": 0.2587434402514838,
-              "observedFrequency": 0.6,
-              "calibratedProbability": 0.5201536491677338
+              "count": 74,
+              "positives": 32,
+              "averagePrediction": 0.2620806470213316,
+              "observedFrequency": 0.4342105263157895,
+              "calibratedProbability": 0.45227038183694535
             },
             {
               "index": 3,
               "lower": 0.3,
               "upper": 0.4,
               "midpoint": 0.35,
-              "count": 211,
-              "positives": 109,
-              "averagePrediction": 0.3654510638658255,
-              "observedFrequency": 0.5164319248826291,
-              "calibratedProbability": 0.5201536491677338
+              "count": 246,
+              "positives": 121,
+              "averagePrediction": 0.3596086557957234,
+              "observedFrequency": 0.49193548387096775,
+              "calibratedProbability": 0.49193548387096775
             },
             {
               "index": 4,
               "lower": 0.4,
               "upper": 0.5,
               "midpoint": 0.45,
-              "count": 1580,
-              "positives": 871,
-              "averagePrediction": 0.46192682191533385,
-              "observedFrequency": 0.5512010113780025,
-              "calibratedProbability": 0.5262202070540503
+              "count": 1526,
+              "positives": 828,
+              "averagePrediction": 0.4703613866454265,
+              "observedFrequency": 0.5425392670157068,
+              "calibratedProbability": 0.530478071885444
             },
             {
               "index": 5,
               "lower": 0.5,
               "upper": 0.6,
               "midpoint": 0.55,
-              "count": 1810,
-              "positives": 935,
-              "averagePrediction": 0.5414813883818083,
-              "observedFrequency": 0.5165562913907285,
-              "calibratedProbability": 0.5262202070540503
+              "count": 1710,
+              "positives": 890,
+              "averagePrediction": 0.531177436942894,
+              "observedFrequency": 0.5204439252336449,
+              "calibratedProbability": 0.530478071885444
             },
             {
               "index": 6,
               "lower": 0.6,
               "upper": 0.7,
               "midpoint": 0.6499999999999999,
-              "count": 289,
-              "positives": 130,
-              "averagePrediction": 0.6311459144545821,
-              "observedFrequency": 0.45017182130584193,
-              "calibratedProbability": 0.5262202070540503
+              "count": 222,
+              "positives": 117,
+              "averagePrediction": 0.6372948363575421,
+              "observedFrequency": 0.5267857142857143,
+              "calibratedProbability": 0.530478071885444
             },
             {
               "index": 7,
               "lower": 0.7,
               "upper": 0.8,
               "midpoint": 0.75,
-              "count": 13,
-              "positives": 12,
-              "averagePrediction": 0.7284448819879751,
-              "observedFrequency": 0.8666666666666667,
-              "calibratedProbability": 0.8166666666666667
+              "count": 78,
+              "positives": 41,
+              "averagePrediction": 0.7395248597874358,
+              "observedFrequency": 0.525,
+              "calibratedProbability": 0.530478071885444
             },
             {
               "index": 8,
               "lower": 0.8,
               "upper": 0.9,
               "midpoint": 0.8500000000000001,
-              "count": 3,
-              "positives": 2,
-              "averagePrediction": 0.8178879051715419,
-              "observedFrequency": 0.6,
-              "calibratedProbability": 0.8166666666666667
+              "count": 31,
+              "positives": 20,
+              "averagePrediction": 0.8211250462321408,
+              "observedFrequency": 0.6363636363636364,
+              "calibratedProbability": 0.6363636363636364
             },
             {
               "index": 9,
@@ -392,110 +392,110 @@
               "lower": 0,
               "upper": 0.1,
               "midpoint": 0.05,
-              "count": 2,
-              "positives": 2,
-              "averagePrediction": 0.09042093303251256,
-              "observedFrequency": 0.75,
-              "calibratedProbability": 0.5461747288319284
+              "count": 1,
+              "positives": 1,
+              "averagePrediction": 0.09551026976361109,
+              "observedFrequency": 0.6666666666666666,
+              "calibratedProbability": 0.5348795381850201
             },
             {
               "index": 1,
               "lower": 0.1,
               "upper": 0.2,
               "midpoint": 0.15000000000000002,
-              "count": 23,
-              "positives": 13,
-              "averagePrediction": 0.17127254803871972,
-              "observedFrequency": 0.56,
-              "calibratedProbability": 0.5461747288319284
+              "count": 5,
+              "positives": 3,
+              "averagePrediction": 0.18008239329014122,
+              "observedFrequency": 0.5714285714285714,
+              "calibratedProbability": 0.5348795381850201
             },
             {
               "index": 2,
               "lower": 0.2,
               "upper": 0.3,
               "midpoint": 0.25,
-              "count": 285,
-              "positives": 169,
-              "averagePrediction": 0.2599849039457155,
-              "observedFrequency": 0.5923344947735192,
-              "calibratedProbability": 0.5461747288319284
+              "count": 99,
+              "positives": 53,
+              "averagePrediction": 0.2708329331017252,
+              "observedFrequency": 0.5346534653465347,
+              "calibratedProbability": 0.5348795381850201
             },
             {
               "index": 3,
               "lower": 0.3,
               "upper": 0.4,
               "midpoint": 0.35,
-              "count": 625,
-              "positives": 355,
-              "averagePrediction": 0.3557001586886486,
-              "observedFrequency": 0.5677830940988836,
-              "calibratedProbability": 0.5461747288319284
+              "count": 579,
+              "positives": 322,
+              "averagePrediction": 0.36020196496548684,
+              "observedFrequency": 0.5559380378657487,
+              "calibratedProbability": 0.5348795381850201
             },
             {
               "index": 4,
               "lower": 0.4,
               "upper": 0.5,
               "midpoint": 0.45,
-              "count": 874,
-              "positives": 450,
-              "averagePrediction": 0.45030079811674645,
-              "observedFrequency": 0.5148401826484018,
-              "calibratedProbability": 0.5461747288319284
+              "count": 1145,
+              "positives": 600,
+              "averagePrediction": 0.451981976995441,
+              "observedFrequency": 0.5239755884917175,
+              "calibratedProbability": 0.5348795381850201
             },
             {
               "index": 5,
               "lower": 0.5,
               "upper": 0.6,
               "midpoint": 0.55,
-              "count": 861,
-              "positives": 503,
-              "averagePrediction": 0.5485400059382387,
-              "observedFrequency": 0.5840092699884125,
-              "calibratedProbability": 0.550909878309622
+              "count": 1170,
+              "positives": 695,
+              "averagePrediction": 0.5494042302922009,
+              "observedFrequency": 0.5938566552901023,
+              "calibratedProbability": 0.5438736861834205
             },
             {
               "index": 6,
               "lower": 0.6,
               "upper": 0.7,
               "midpoint": 0.6499999999999999,
-              "count": 751,
-              "positives": 445,
-              "averagePrediction": 0.6505267401985273,
-              "observedFrequency": 0.5922974767596282,
-              "calibratedProbability": 0.550909878309622
+              "count": 766,
+              "positives": 375,
+              "averagePrediction": 0.6401952720537127,
+              "observedFrequency": 0.4895833333333333,
+              "calibratedProbability": 0.5438736861834205
             },
             {
               "index": 7,
               "lower": 0.7,
               "upper": 0.8,
               "midpoint": 0.75,
-              "count": 435,
-              "positives": 183,
-              "averagePrediction": 0.7432826501749699,
-              "observedFrequency": 0.42105263157894735,
-              "calibratedProbability": 0.550909878309622
+              "count": 127,
+              "positives": 52,
+              "averagePrediction": 0.72726472336858,
+              "observedFrequency": 0.4108527131782946,
+              "calibratedProbability": 0.5438736861834205
             },
             {
               "index": 8,
               "lower": 0.8,
               "upper": 0.9,
               "midpoint": 0.8500000000000001,
-              "count": 42,
-              "positives": 20,
-              "averagePrediction": 0.8211008416086356,
-              "observedFrequency": 0.4772727272727273,
-              "calibratedProbability": 0.550909878309622
+              "count": 8,
+              "positives": 7,
+              "averagePrediction": 0.8429402240327493,
+              "observedFrequency": 0.8,
+              "calibratedProbability": 0.8
             },
             {
               "index": 9,
               "lower": 0.9,
               "upper": 1,
               "midpoint": 0.95,
-              "count": 2,
-              "positives": 2,
-              "averagePrediction": 0.9030722339517353,
-              "observedFrequency": 0.75,
-              "calibratedProbability": 0.75
+              "count": 0,
+              "positives": 0,
+              "averagePrediction": 0.95,
+              "observedFrequency": 0.95,
+              "calibratedProbability": 0.95
             }
           ]
         }
