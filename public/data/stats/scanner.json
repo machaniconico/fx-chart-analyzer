@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T01:22:56.118Z",
+  "generatedAt": "2026-12-26T01:14:02.047Z",
   "meta": {
     "source": "scanner walk-forward simulation",
-    "dataStart": "2025-10-08T04:00:00.000Z",
-    "dataEnd": "2026-12-25T00:30:00.000Z",
+    "dataStart": "2025-10-09T04:00:00.000Z",
+    "dataEnd": "2026-12-26T00:30:00.000Z",
     "sampleStepDays": 1,
     "sampled": false,
     "adaptiveStatsMode": "rolling-from-cutoff",
@@ -27,8 +27,8 @@
     "riskPercent": 1,
     "simulationWindowMonths": 12,
     "evaluatedDecisionPoints": 2880,
-    "recommendationsFound": 39,
-    "judgedRecommendations": 38,
+    "recommendationsFound": 40,
+    "judgedRecommendations": 39,
     "skippedNoFutureBars": 0,
     "skippedIncompleteOutcome": 0,
     "skippedUnfilledPullbacks": 1
@@ -50,17 +50,17 @@
         }
       },
       "swing": {
-        "recommendations": 3,
+        "recommendations": 4,
         "wins": 1,
-        "losses": 2,
+        "losses": 3,
         "draws": 0,
-        "winRate": 0.3333,
-        "averageRealizedR": -0.2848,
+        "winRate": 0.25,
+        "averageRealizedR": -0.4636,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 2.93,
-          "winRate": 0.3411,
-          "averageRealizedR": -0.2682
+          "decayedSampleCount": 3.87,
+          "winRate": 0.2587,
+          "averageRealizedR": -0.4449
         }
       }
     },
@@ -290,17 +290,17 @@
         }
       },
       "low": {
-        "recommendations": 5,
+        "recommendations": 6,
         "wins": 4,
-        "losses": 1,
+        "losses": 2,
         "draws": 0,
-        "winRate": 0.8,
-        "averageRealizedR": 0.8542,
+        "winRate": 0.6667,
+        "averageRealizedR": 0.5451,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 4.78,
-          "winRate": 0.7907,
-          "averageRealizedR": 0.8362
+          "decayedSampleCount": 5.67,
+          "winRate": 0.6664,
+          "averageRealizedR": 0.5475
         }
       }
     }
