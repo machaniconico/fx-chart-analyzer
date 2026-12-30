@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T03:45:18.688Z",
+  "generatedAt": "2026-12-30T01:55:57.487Z",
   "meta": {
     "source": "scanner walk-forward simulation",
-    "dataStart": "2025-10-14T00:00:00.000Z",
-    "dataEnd": "2026-12-29T03:00:00.000Z",
+    "dataStart": "2025-10-15T00:00:00.000Z",
+    "dataEnd": "2026-12-30T01:00:00.000Z",
     "sampleStepDays": 1,
     "sampled": false,
     "adaptiveStatsMode": "rolling-from-cutoff",
@@ -27,9 +27,9 @@
     "riskPercent": 1,
     "simulationWindowMonths": 12,
     "evaluatedDecisionPoints": 2868,
-    "recommendationsFound": 40,
-    "judgedRecommendations": 39,
-    "skippedNoFutureBars": 0,
+    "recommendationsFound": 42,
+    "judgedRecommendations": 40,
+    "skippedNoFutureBars": 1,
     "skippedIncompleteOutcome": 0,
     "skippedUnfilledPullbacks": 1
   },
@@ -96,17 +96,17 @@
     },
     "GBPJPY": {
       "daytrade": {
-        "recommendations": 1,
-        "wins": 0,
+        "recommendations": 2,
+        "wins": 1,
         "losses": 1,
         "draws": 0,
-        "winRate": 0,
-        "averageRealizedR": -1,
+        "winRate": 0.5,
+        "averageRealizedR": 0.1715,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 1,
-          "winRate": 0,
-          "averageRealizedR": -1
+          "decayedSampleCount": 1.98,
+          "winRate": 0.4942,
+          "averageRealizedR": 0.1579
         }
       },
       "swing": {
@@ -246,17 +246,17 @@
         }
       },
       "low": {
-        "recommendations": 5,
-        "wins": 0,
+        "recommendations": 6,
+        "wins": 1,
         "losses": 5,
         "draws": 0,
-        "winRate": 0,
-        "averageRealizedR": -1,
+        "winRate": 0.1667,
+        "averageRealizedR": -0.6095,
         "ewa": {
           "halfLifeSamples": 30,
-          "decayedSampleCount": 4.78,
-          "winRate": 0,
-          "averageRealizedR": -1
+          "decayedSampleCount": 5.67,
+          "winRate": 0.1572,
+          "averageRealizedR": -0.6317
         }
       }
     },
